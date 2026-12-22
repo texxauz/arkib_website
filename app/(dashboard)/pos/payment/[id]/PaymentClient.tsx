@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   ArrowLeft,
@@ -12,6 +12,8 @@ import {
   Tag,
   Percent,
   ChevronRight,
+  Users,
+  Scissors,
 } from 'lucide-react'
 import { TopBar } from '@/components/layout/TopBar'
 import { Modal } from '@/components/ui/Modal'
@@ -69,6 +71,8 @@ function pct(n: number) {
   return n % 1 === 0 ? `${n}%` : `${n.toFixed(1)}%`
 }
 
+type SplitPayer = { amount: string; method: 'cash' | 'credit_card' | 'qr_payment' }
+
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export function PaymentClient({
@@ -106,6 +110,11 @@ export function PaymentClient({
   const [showReceipt, setShowReceipt] = useState(false)
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null)
 
+  // ─── Split bill ─────────────────────────────────────────────────────────────
+  const [splitMode, setSplitMode] = useState(false)
+  const [splitCount, setSplitCount] = useState(Math.max(2, order.covers || 2))
+  const [splitPayers, setSplitPayers] = useState<SplitPayer[]>([])
+
   // ─── Calculations ───────────────────────────────────────────────────────────
 
   const subtotal = items.reduce(
@@ -130,6 +139,17 @@ export function PaymentClient({
 
   const cashValue = parseFloat(cashEntered || '0')
   const change = payMethod === 'cash' ? cashValue - total : 0
+
+  // Re-distribute split amounts whenever total or count changes
+  useEffect(() => {
+    if (!splitMode) return
+    const base = Math.floor((total / splitCount) * 100) / 100
+    const remainder = Math.round((total - base * splitCount) * 100) / 100
+    setSplitPayers(Array.from({ length: splitCount }, (_, i) => ({
+      amount: (i === splitCount - 1 ? base + remainder : base).toFixed(2),
+      method: 'cash' as const,
+    })))
+  }, [splitMode, splitCount, total])
 
   // ─── Discount selection ─────────────────────────────────────────────────────
 
@@ -178,16 +198,24 @@ export function PaymentClient({
       return
     }
 
-    // Validate cash entry
-    if (payMethod === 'cash' && (isNaN(cashValue) || cashValue < total)) {
-      toast('Cash entered is less than the total', 'error')
-      return
-    }
-
     // Build payments array
     let payments: { method: string; amount: number }[] = []
 
-    if (payMethod === 'cash') {
+    if (splitMode) {
+      const splitSum = splitPayers.reduce((s: number, p: SplitPayer) => s + (parseFloat(p.amount) || 0), 0)
+      if (Math.abs(splitSum - total) > 0.01) {
+        toast(`Split amounts must sum to RM ${fmt(total)}`, 'error')
+        return
+      }
+      payments = splitPayers
+        .filter((p: SplitPayer) => parseFloat(p.amount) > 0)
+        .map((p: SplitPayer) => ({ method: p.method, amount: parseFloat(p.amount) }))
+    } else if (payMethod === 'cash') {
+      // Validate cash entry
+      if (isNaN(cashValue) || cashValue < total) {
+        toast('Cash entered is less than the total', 'error')
+        return
+      }
       payments = [{ method: 'cash', amount: total }]
     } else if (payMethod === 'credit_card') {
       payments = [{ method: cardType, amount: total }]
@@ -523,7 +551,105 @@ export function PaymentClient({
             </div>
           </div>
 
-          {/* Payment method */}
+          {/* Split Bill */}
+          <div className="bg-[#141417] border border-[#2A2A30] rounded-xl p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Scissors size={13} className="text-[#9896A4]" />
+                <span className="text-[#9896A4] text-xs font-semibold uppercase tracking-widest">Split Bill</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSplitMode(v => !v)}
+                className={`relative w-10 h-5 rounded-full transition-colors ${splitMode ? 'bg-[#8B5CF6]' : 'bg-[#2A2A30]'}`}
+                aria-checked={splitMode}
+                role="switch"
+              >
+                <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${splitMode ? 'translate-x-5' : 'translate-x-0'}`} />
+              </button>
+            </div>
+
+            {splitMode && (
+              <div className="space-y-3 mt-1">
+                {/* Count selector */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <Users size={13} className="text-[#5A5865]" />
+                    <span className="text-[#9896A4] text-sm">Number of people</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setSplitCount(c => Math.max(2, c - 1))}
+                      className="w-7 h-7 rounded-lg bg-[#1A1A1E] border border-[#2A2A30] flex items-center justify-center text-[#9896A4] hover:text-[#F0EEF6] hover:border-[#3A3A42] transition-colors font-bold"
+                    >−</button>
+                    <span className="text-[#F0EEF6] font-semibold w-6 text-center tabular-nums">{splitCount}</span>
+                    <button
+                      onClick={() => setSplitCount(c => Math.min(20, c + 1))}
+                      className="w-7 h-7 rounded-lg bg-[#1A1A1E] border border-[#2A2A30] flex items-center justify-center text-[#9896A4] hover:text-[#F0EEF6] hover:border-[#3A3A42] transition-colors font-bold"
+                    >+</button>
+                  </div>
+                </div>
+
+                {/* Per-payer rows */}
+                {splitPayers.map((payer, i) => (
+                  <div key={i} className="bg-[#1A1A1E] border border-[#2A2A30] rounded-xl p-3 space-y-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[#9896A4] text-xs font-semibold">Person {i + 1}</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[#5A5865] text-xs">RM</span>
+                        <input
+                          type="number"
+                          min={0}
+                          step={0.01}
+                          value={payer.amount}
+                          onChange={e => setSplitPayers(prev => prev.map((p, j) => j === i ? { ...p, amount: e.target.value } : p))}
+                          className="w-24 bg-[#0E0E11] border border-[#2A2A30] rounded-lg px-2 py-1 text-[#F0EEF6] text-sm tabular-nums text-right focus:outline-none focus:border-[#7B5EA7]"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex gap-1.5">
+                      {(['cash', 'credit_card', 'qr_payment'] as const).map(m => (
+                        <button
+                          key={m}
+                          onClick={() => setSplitPayers(prev => prev.map((p, j) => j === i ? { ...p, method: m } : p))}
+                          className={`flex-1 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                            payer.method === m
+                              ? 'bg-[#8B5CF6]/20 border-[#8B5CF6]/50 text-[#A78BFA]'
+                              : 'bg-[#141417] border-[#2A2A30] text-[#5A5865] hover:text-[#9896A4] hover:border-[#3A3A42]'
+                          }`}
+                        >
+                          {m === 'cash' ? 'Cash' : m === 'credit_card' ? 'Card' : 'QR'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+
+                {/* Running total indicator */}
+                {(() => {
+                  const sum = splitPayers.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0)
+                  const diff = sum - total
+                  if (Math.abs(diff) < 0.005) {
+                    return (
+                      <div className="flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium border bg-emerald-500/10 border-emerald-500/20 text-emerald-400">
+                        <span>Ready to collect</span>
+                        <span className="tabular-nums">RM {fmt(sum)}</span>
+                      </div>
+                    )
+                  }
+                  return (
+                    <div className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium border ${diff > 0 ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' : 'bg-rose-500/10 border-rose-500/20 text-rose-400'}`}>
+                      <span>{diff > 0 ? 'Over by' : 'Short by'}</span>
+                      <span className="tabular-nums">RM {fmt(Math.abs(diff))}</span>
+                    </div>
+                  )
+                })()}
+              </div>
+            )}
+          </div>
+
+          {/* Payment method + sub-sections — hidden in split mode */}
+          {!splitMode && (<>
           <div className="bg-[#141417] border border-[#2A2A30] rounded-xl p-4">
             <div className="flex items-center gap-2 mb-3">
               <CreditCard size={13} className="text-[#9896A4]" />
@@ -669,6 +795,7 @@ export function PaymentClient({
               </p>
             </div>
           )}
+          </>)}
 
           {/* Collect button */}
           <button
@@ -681,7 +808,7 @@ export function PaymentClient({
             ) : (
               <CheckCircle2 size={18} />
             )}
-            {loading ? 'Processing…' : `Collect RM ${fmt(total)}`}
+            {loading ? 'Processing…' : splitMode ? `Collect Split — RM ${fmt(total)}` : `Collect RM ${fmt(total)}`}
           </button>
 
           {/* Back link */}
