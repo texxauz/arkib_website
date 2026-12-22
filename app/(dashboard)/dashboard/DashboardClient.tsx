@@ -5,7 +5,7 @@ import { StatCard } from '@/components/ui/StatCard'
 import { formatCurrency, EXPENSE_CATEGORY_LABELS } from '@/lib/utils'
 import {
   TrendingUp, DollarSign, ArrowDownCircle, BarChart2,
-  AlertTriangle, CheckCircle2, ShoppingCart, ChevronLeft, ChevronRight, CalendarDays
+  ShoppingCart, ChevronLeft, ChevronRight, CalendarDays
 } from 'lucide-react'
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip,
@@ -24,7 +24,6 @@ interface Props {
   allSales: { date: string; total_revenue: number; cocktails_revenue: number; beer_revenue: number; wine_revenue: number; food_revenue: number; others_revenue: number; total_collected: number; transaction_count: number; discount_amount?: number }[]
   allExpenses: { date: string; expense_period: string | null; category: string; amount: number }[]
   allCOGS: { date: string; total_cogs: number; total_revenue: number }[]
-  lowStock: { name: string; current_stock: number; min_stock_level: number }[]
 }
 
 type PeriodMode = 'week' | 'month' | 'custom'
@@ -81,7 +80,7 @@ function monthLabelFull(d: Date): string {
   return d.toLocaleDateString('en-MY', { month: 'long', year: 'numeric' })
 }
 
-export function DashboardClient({ todaySales, allSales, allExpenses, allCOGS, lowStock }: Props) {
+export function DashboardClient({ todaySales, allSales, allExpenses, allCOGS }: Props) {
   const [mode, setMode] = useState<PeriodMode>('month')
   // For month mode: anchor is first day of displayed month
   const [monthAnchor, setMonthAnchor] = useState(() => {
@@ -394,30 +393,6 @@ export function DashboardClient({ todaySales, allSales, allExpenses, allCOGS, lo
           )}
         </div>
 
-        <div className="card">
-          <p className="section-title mb-4">Low Stock Alerts</p>
-          {lowStock.length > 0 ? (
-            <div className="space-y-2">
-              {lowStock.map((item, i) => (
-                <div key={i} className="flex items-center justify-between p-2.5 bg-[#1A1A1E] rounded-lg border border-amber-500/20">
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle size={14} className="text-amber-400" />
-                    <span className="text-[#F0EEF6] text-sm">{item.name}</span>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-amber-400 text-xs font-medium">{item.current_stock} left</p>
-                    <p className="text-[#5A5865] text-xs">Min: {item.min_stock_level}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center h-32 gap-2">
-              <CheckCircle2 size={24} className="text-emerald-400" />
-              <p className="text-[#9896A4] text-sm">All stock levels OK</p>
-            </div>
-          )}
-        </div>
       </div>
     </div>
   )

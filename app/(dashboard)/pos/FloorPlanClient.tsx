@@ -88,7 +88,7 @@ export function FloorPlanClient({
   const [tables, setTables] = useState<PosTable[]>(initialTables)
   const [orders, setOrders] = useState<OpenOrder[]>(openOrders)
   const [activeSection, setActiveSection] = useState<string>(() => {
-    const sections = [...new Set(initialTables.map(t => t.section))]
+    const sections = [...new Set(initialTables.map(t => t.section))].sort((a, b) => a.localeCompare(b))
     return sections[0] ?? ''
   })
   const [newOrderModal, setNewOrderModal] = useState<{ open: boolean; table: PosTable | null }>({
@@ -139,7 +139,7 @@ export function FloorPlanClient({
     setServerSwitchOpen(false)
   }
 
-  const sections = [...new Set(tables.map(t => t.section))]
+  const sections = [...new Set(tables.map(t => t.section))].sort((a, b) => a.localeCompare(b))
 
   // Keep activeSection valid when sections change
   useEffect(() => {
