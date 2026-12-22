@@ -21,6 +21,8 @@ interface Product {
   size: string | null
   price_rm: number | null
   trade_offer: string | null
+  supplier_id?: string | null
+  suppliers?: { name: string } | null
 }
 
 interface Props {
@@ -38,6 +40,9 @@ export function SuppliersClient({ suppliers, supplierCategories, userRole }: Pro
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [page, setPage] = useState(0)
+  const [globalSearch, setGlobalSearch] = useState('')
+  const [globalResults, setGlobalResults] = useState<Product[]>([])
+  const [globalLoading, setGlobalLoading] = useState(false)
   const PAGE_SIZE = 50
 
   useEffect(() => {
@@ -48,6 +53,24 @@ export function SuppliersClient({ suppliers, supplierCategories, userRole }: Pro
     setCategoryFilter('')
     loadProducts(selectedSupplier.id, '', '', 0)
   }, [selectedSupplier])
+
+  useEffect(() => {
+    if (!globalSearch.trim()) { setGlobalResults([]); return }
+    const timer = setTimeout(() => runGlobalSearch(globalSearch), 300)
+    return () => clearTimeout(timer)
+  }, [globalSearch])
+
+  const runGlobalSearch = async (q: string) => {
+    setGlobalLoading(true)
+    try {
+      const params = new URLSearchParams({ search: q, limit: '100', offset: '0' })
+      const res = await fetch(`/api/suppliers/products?${params}`)
+      const data = await res.json()
+      setGlobalResults(data.products ?? [])
+    } finally {
+      setGlobalLoading(false)
+    }
+  }
 
   const loadProducts = async (supplierId: string, searchTerm: string, cat: string, pageNum: number) => {
     setLoadingProducts(true)
@@ -87,14 +110,95 @@ export function SuppliersClient({ suppliers, supplierCategories, userRole }: Pro
   }
 
   const categories = selectedSupplier ? (supplierCategories[selectedSupplier.id] ?? []) : []
+  const isGlobalMode = globalSearch.trim().length > 0
 
   return (
     <div className="min-h-screen bg-[#0D0D10]">
       <TopBar title="Suppliers" subtitle="Product catalogues and pricing" />
 
       <div className="p-4 lg:p-6 max-w-7xl mx-auto">
-        {/* Supplier selector (if more than one) */}
+        {/* Global search across all suppliers */}
         {suppliers.length > 1 && (
+          <div className="mb-5 relative">
+            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A5865]" />
+            <input
+              type="text"
+              placeholder="Search across all suppliers…"
+              value={globalSearch}
+              onChange={e => setGlobalSearch(e.target.value)}
+              className="w-full bg-[#141417] border border-[#2A2A30] rounded-xl pl-9 pr-9 py-2.5 text-[#F0EEF6] text-sm focus:outline-none focus:border-[#8B5CF6] placeholder-[#5A5865]"
+            />
+            {globalSearch && (
+              <button onClick={() => { setGlobalSearch(''); setGlobalResults([]) }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A5865] hover:text-[#9896A4] p-1">
+                <X size={14} />
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Global search results */}
+        {isGlobalMode && (
+          <div className="mb-6">
+            {globalLoading ? (
+              <div className="flex items-center justify-center py-12 text-[#5A5865]">
+                <Loader2 size={18} className="animate-spin mr-2" /> Searching all suppliers…
+              </div>
+            ) : globalResults.length === 0 ? (
+              <div className="text-center py-12 text-[#5A5865]">
+                <Package size={28} className="mx-auto mb-2 opacity-30" />
+                <p className="text-sm">No results found across any supplier</p>
+              </div>
+            ) : (
+              <div className="bg-[#141417] border border-[#2A2A30] rounded-xl overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-[#2A2A30] flex items-center justify-between">
+                  <span className="text-xs text-[#5A5865]">{globalResults.length} result{globalResults.length !== 1 ? 's' : ''} across all suppliers</span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead>
+                      <tr className="border-b border-[#2A2A30]">
+                        <th className="px-4 py-3 text-left text-xs font-medium text-[#5A5865]">Item</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-[#5A5865]">Supplier</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-[#5A5865]">Brand</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-[#5A5865]">Category</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-[#5A5865]">Size</th>
+                        <th className="px-4 py-3 text-right text-xs font-medium text-[#5A5865]">Price (RM)</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-[#5A5865]">Trade Offer</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {globalResults.map(p => (
+                        <tr key={p.id} className="border-b border-[#2A2A30] last:border-0 hover:bg-[#1A1A1E] transition-colors">
+                          <td className="px-4 py-2.5 text-[#F0EEF6] text-sm">{p.item_name}</td>
+                          <td className="px-4 py-2.5">
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#8B5CF6]/15 text-[#8B5CF6] font-medium">
+                              {(p.suppliers as any)?.name ?? '—'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-2.5 text-[#9896A4] text-sm">{p.brand || '—'}</td>
+                          <td className="px-4 py-2.5">
+                            {p.category && (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#2A2A30] text-[#9896A4] font-medium">{p.category}</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-2.5 text-[#5A5865] text-xs">{p.size || '—'}</td>
+                          <td className="px-4 py-2.5 text-[#F0EEF6] text-sm font-medium tabular-nums text-right">
+                            {p.price_rm != null ? Number(p.price_rm).toFixed(2) : '—'}
+                          </td>
+                          <td className="px-4 py-2.5 text-[#5A5865] text-xs">{p.trade_offer || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Supplier selector (if more than one) */}
+        {!isGlobalMode && suppliers.length > 1 && (
           <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {suppliers.map(s => (
               <button key={s.id} onClick={() => setSelectedSupplier(s)}
@@ -122,7 +226,7 @@ export function SuppliersClient({ suppliers, supplierCategories, userRole }: Pro
           </div>
         )}
 
-        {selectedSupplier && (
+        {!isGlobalMode && selectedSupplier && (
           <>
             {/* Supplier info card */}
             <div className="bg-[#141417] border border-[#2A2A30] rounded-xl px-5 py-4 mb-6">

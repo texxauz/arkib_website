@@ -13,15 +13,14 @@ export async function GET(request: NextRequest) {
   const offset = parseInt(searchParams.get('offset') ?? '0')
   const limit = parseInt(searchParams.get('limit') ?? '50')
 
-  if (!supplierId) return NextResponse.json({ error: 'supplierId required' }, { status: 400 })
-
   let query = supabase
     .from('supplier_products')
-    .select('id, item_name, brand, category, size, price_rm, trade_offer')
-    .eq('supplier_id', supplierId)
+    .select('id, item_name, brand, category, size, price_rm, trade_offer, supplier_id, suppliers!inner(name)')
     .order('category')
     .order('item_name')
     .range(offset, offset + limit - 1)
+
+  if (supplierId) query = query.eq('supplier_id', supplierId)
 
   if (search) {
     const words = search.trim().split(/\s+/).filter(Boolean)
