@@ -168,12 +168,12 @@ export function DashboardClient({ todaySales, allSales, allExpenses, allCOGS }: 
     if (mode === 'week') {
       return periodSales.map(s => ({
         date: new Date(s.date + 'T00:00:00').toLocaleDateString('en-MY', { weekday: 'short', day: 'numeric' }),
-        revenue: s.total_revenue - (s.discount_amount ?? 0),
+        revenue: s.total_revenue,
       }))
     }
     // Month: fill every day
     const map: Record<string, number> = {}
-    for (const s of periodSales) map[s.date] = s.total_revenue - (s.discount_amount ?? 0)
+    for (const s of periodSales) map[s.date] = s.total_revenue
     const result = []
     const cur = new Date(fromStr + 'T00:00:00')
     const end = new Date(toStr + 'T00:00:00')
@@ -190,7 +190,9 @@ export function DashboardClient({ todaySales, allSales, allExpenses, allCOGS }: 
     date: new Date(s.date + 'T00:00:00').toLocaleDateString('en-MY', { weekday: 'short' }),
     cocktails: s.cocktails_revenue ?? 0,
     beer: s.beer_revenue ?? 0,
+    wine: s.wine_revenue ?? 0,
     food: s.food_revenue ?? 0,
+    others: s.others_revenue ?? 0,
   }))
 
   const todayTopCategory = todaySales ? (
@@ -376,11 +378,13 @@ export function DashboardClient({ todaySales, allSales, allExpenses, allCOGS }: 
                   <Tooltip content={<CustomTooltip />} />
                   <Bar dataKey="cocktails" stackId="a" fill="#8B5CF6" />
                   <Bar dataKey="beer" stackId="a" fill="#F59E0B" />
-                  <Bar dataKey="food" stackId="a" fill="#10B981" radius={[4,4,0,0]} />
+                  <Bar dataKey="wine" stackId="a" fill="#EF4444" />
+                  <Bar dataKey="food" stackId="a" fill="#10B981" />
+                  <Bar dataKey="others" stackId="a" fill="#6B7280" radius={[4,4,0,0]} />
                 </BarChart>
               </ResponsiveContainer>
-              <div className="flex gap-4 mt-2">
-                {[['Cocktails', '#8B5CF6'], ['Beer', '#F59E0B'], ['Food', '#10B981']].map(([label, color]) => (
+              <div className="flex flex-wrap gap-4 mt-2">
+                {[['Cocktails', '#8B5CF6'], ['Beer', '#F59E0B'], ['Wine', '#EF4444'], ['Food', '#10B981'], ['Others', '#6B7280']].map(([label, color]) => (
                   <div key={label} className="flex items-center gap-1.5">
                     <div className="w-2 h-2 rounded-full" style={{ background: color }} />
                     <span className="text-[#9896A4] text-xs">{label}</span>
