@@ -40,27 +40,46 @@ function useCountUp(target: number, active: boolean, duration = 1400) {
   return val
 }
 
-const overlay = (css: string) => (
-  <div className="absolute inset-0" style={{ background: css }} />
-)
+// Reusable frosted glass card — text sits here, photo shows around it
+function GlassCard({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
+  return (
+    <div style={{
+      background: 'rgba(8,6,14,0.68)',
+      backdropFilter: 'blur(20px)',
+      WebkitBackdropFilter: 'blur(20px)',
+      border: '1px solid rgba(255,255,255,0.08)',
+      borderRadius: 24,
+      padding: '28px 24px',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      width: 'calc(100% - 48px)',
+      ...style,
+    }}>
+      {children}
+    </div>
+  )
+}
 
 function SlideIntro({ active }: { active: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/tiger-coaster.png)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('linear-gradient(160deg, rgba(13,13,16,0.82) 0%, rgba(26,10,46,0.88) 50%, rgba(13,13,16,0.82) 100%)')}
+      <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.38)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="text-[#8B5CF6] text-sm font-semibold tracking-[0.3em] uppercase mb-4">Arkib Bar</div>
-        <h1 className="text-5xl font-black text-white leading-tight mb-4">
-          2026<br />
-          <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'linear-gradient(135deg, #8B5CF6, #EC4899)' }}>
-            Wrapped
-          </span>
-        </h1>
-        <p className="text-[#C4C2CC] text-lg mt-4">What a year it's been.</p>
+        <GlassCard>
+          <div className="eyebrow" style={{ color: '#8B5CF6' }}>Arkib Bar</div>
+          <h1 className="text-5xl font-black text-white leading-tight mt-3 mb-2 text-center">
+            2026<br />
+            <span className="text-transparent bg-clip-text" style={{ backgroundImage: 'linear-gradient(135deg, #8B5CF6, #EC4899)' }}>
+              Wrapped
+            </span>
+          </h1>
+          <p className="text-[#C4C2CC] text-base mt-3 text-center">What a year it's been.</p>
+        </GlassCard>
       </div>
-      <div className="absolute bottom-10 text-[#9896A4] text-xs tracking-widest uppercase animate-pulse">tap to continue</div>
+      <div className="absolute bottom-10 text-white text-xs tracking-widest uppercase animate-pulse" style={{ zIndex: 2, textShadow: '0 1px 6px rgba(0,0,0,1)' }}>tap to continue</div>
     </div>
   )
 }
@@ -71,14 +90,16 @@ function SlideGuests({ data, active }: { data: WrapData; active: boolean }) {
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-interior.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('linear-gradient(to bottom, rgba(10,22,40,0.88) 0%, rgba(13,13,16,0.92) 100%)')}
+      <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="eyebrow">This year</div>
-        <div className="big-number" style={{ color: '#60A5FA' }}>{fmt(count)}</div>
-        <div className="big-label">guests pulled<br />up a chair</div>
-        <p className="text-[#C4C2CC] text-sm mt-6 max-w-xs text-center leading-relaxed">
-          Every cover was someone's story.<br />Thanks for letting us be part of it.
-        </p>
+        <GlassCard>
+          <div className="eyebrow">This year</div>
+          <div className="big-number" style={{ color: '#60A5FA' }}>{fmt(count)}</div>
+          <div className="big-label">guests pulled<br />up a chair</div>
+          <p className="text-[#C4C2CC] text-sm mt-5 text-center leading-relaxed">
+            Every cover was someone's story.<br />Thanks for letting us be part of it.
+          </p>
+        </GlassCard>
       </div>
     </div>
   )
@@ -90,16 +111,18 @@ function SlideDrinks({ data, active }: { data: WrapData; active: boolean }) {
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/brick-wall.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('rgba(8,4,16,0.88)')}
+      <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="eyebrow">Poured with love</div>
-        <div className="big-number" style={{ backgroundImage: 'linear-gradient(135deg, #8B5CF6, #EC4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-          {fmt(count)}
-        </div>
-        <div className="big-label">drinks crafted<br />this year</div>
-        <p className="text-[#C4C2CC] text-sm mt-6 text-center leading-relaxed">
-          Shaken, stirred, and poured with intention.
-        </p>
+        <GlassCard>
+          <div className="eyebrow">Poured with love</div>
+          <div className="big-number" style={{ backgroundImage: 'linear-gradient(135deg, #8B5CF6, #EC4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            {fmt(count)}
+          </div>
+          <div className="big-label">drinks crafted<br />this year</div>
+          <p className="text-[#C4C2CC] text-sm mt-5 text-center leading-relaxed">
+            Shaken, stirred, and poured with intention.
+          </p>
+        </GlassCard>
       </div>
     </div>
   )
@@ -114,18 +137,32 @@ function SlideTopCocktail({ data, active }: { data: WrapData; active: boolean })
     : 0
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/fu-chuk-barley.png)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('linear-gradient(to right, rgba(13,13,16,0.97) 58%, rgba(13,13,16,0.55) 100%)')}
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ alignItems: 'flex-start', paddingLeft: 32 }}>
-        <div className="eyebrow" style={{ textAlign: 'left' }}>Cocktail of the year</div>
-        <h2 className="text-3xl font-black text-white mt-4 leading-tight" style={{ maxWidth: 200, textAlign: 'left' }}>
-          {data.topCocktail?.name ?? '—'}
-        </h2>
-        <div className="mt-5 text-[#F59E0B] text-6xl font-black">{fmt(count)}</div>
-        <div className="text-[#9896A4] text-sm" style={{ textAlign: 'left' }}>times ordered</div>
-        <div className="mt-4 px-4 py-2 rounded-full text-sm font-medium" style={{ background: 'rgba(245,158,11,0.15)', color: '#F59E0B', display: 'inline-block' }}>
-          {pct}% of all drinks
+      <div className="abs-overlay" style={{ background: 'linear-gradient(to right, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.15) 100%)' }} />
+      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ justifyContent: 'center', alignItems: 'flex-start' }}>
+        <div style={{
+          background: 'rgba(8,6,14,0.68)',
+          backdropFilter: 'blur(20px)',
+          WebkitBackdropFilter: 'blur(20px)',
+          border: '1px solid rgba(255,255,255,0.08)',
+          borderRadius: 24,
+          padding: '28px 20px',
+          width: '58%',
+          marginLeft: 20,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-start',
+        }}>
+          <div className="eyebrow" style={{ textAlign: 'left' }}>Cocktail of the year</div>
+          <h2 className="text-2xl font-black text-white mt-3 leading-tight" style={{ textAlign: 'left' }}>
+            {data.topCocktail?.name ?? '—'}
+          </h2>
+          <div className="text-[#F59E0B] text-5xl font-black mt-4">{fmt(count)}</div>
+          <div className="text-[#9896A4] text-xs mt-1">times ordered</div>
+          <div className="mt-4 px-3 py-1.5 rounded-full text-xs font-medium" style={{ background: 'rgba(245,158,11,0.18)', color: '#F59E0B' }}>
+            {pct}% of all drinks
+          </div>
+          <p className="text-[#5A5865] text-xs mt-4">The people have spoken.</p>
         </div>
-        <p className="text-[#5A5865] text-xs mt-5" style={{ textAlign: 'left' }}>The people have spoken.</p>
       </div>
     </div>
   )
@@ -138,14 +175,16 @@ function SlideBusiestNight({ data, active }: { data: WrapData; active: boolean }
   return (
     <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a1a0a 0%, #0D0D10 60%)' }}>
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="eyebrow">Wildest night</div>
-        <div className="mt-6 text-[#10B981] text-5xl font-black">{fmt(count)}</div>
-        <div className="big-label" style={{ color: '#10B981' }}>tables in one night</div>
-        <div className="mt-8 px-6 py-4 rounded-2xl text-center w-full max-w-xs" style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)' }}>
-          <p className="text-white font-bold text-lg">{data.busiestDayLabel ?? '—'}</p>
-          <p className="text-[#5A5865] text-xs mt-1">The night we did not sit down.</p>
-        </div>
-        <p className="text-[#9896A4] text-sm mt-8 text-center">The staff still talk about this one.</p>
+        <GlassCard>
+          <div className="eyebrow">Wildest night</div>
+          <div className="text-[#10B981] text-5xl font-black mt-3">{fmt(count)}</div>
+          <div className="big-label" style={{ color: '#10B981' }}>tables in one night</div>
+          <div className="mt-6 px-5 py-4 rounded-2xl text-center w-full" style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.25)' }}>
+            <p className="text-white font-bold text-base">{data.busiestDayLabel ?? '—'}</p>
+            <p className="text-[#5A5865] text-xs mt-1">The night we did not sit down.</p>
+          </div>
+          <p className="text-[#9896A4] text-sm mt-5 text-center">The staff still talk about this one.</p>
+        </GlassCard>
       </div>
     </div>
   )
@@ -157,14 +196,16 @@ function SlideTopDay({ data, active }: { data: WrapData; active: boolean }) {
   return (
     <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #100a1a 0%, #0D0D10 60%)' }}>
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="eyebrow">Your busiest day of the week</div>
-        <div className="mt-6 text-transparent bg-clip-text text-6xl font-black" style={{ backgroundImage: 'linear-gradient(135deg, #A78BFA, #EC4899)' }}>
-          {data.topDayOfWeek ?? '—'}
-        </div>
-        <p className="text-[#9896A4] text-sm mt-4 text-center">accounted for</p>
-        <div className="text-white text-5xl font-black mt-1">{data.topDayOfWeekPct}%</div>
-        <p className="text-[#9896A4] text-sm text-center">of all tables this year</p>
-        <p className="text-[#5A5865] text-xs mt-8 text-center">If you work {data.topDayOfWeek}s, we see you.</p>
+        <GlassCard>
+          <div className="eyebrow">Your busiest day of the week</div>
+          <div className="text-transparent bg-clip-text text-6xl font-black mt-3" style={{ backgroundImage: 'linear-gradient(135deg, #A78BFA, #EC4899)' }}>
+            {data.topDayOfWeek ?? '—'}
+          </div>
+          <p className="text-[#9896A4] text-sm mt-4 text-center">accounted for</p>
+          <div className="text-white text-5xl font-black mt-1">{data.topDayOfWeekPct}%</div>
+          <p className="text-[#9896A4] text-sm text-center">of all tables this year</p>
+          <p className="text-[#5A5865] text-xs mt-6 text-center">If you work {data.topDayOfWeek}s, we see you.</p>
+        </GlassCard>
       </div>
     </div>
   )
@@ -177,12 +218,14 @@ function SlideUniqueCocktails({ data, active }: { data: WrapData; active: boolea
   return (
     <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a1010 0%, #0D0D10 60%)' }}>
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="eyebrow">Our menu in numbers</div>
-        <div className="mt-5 text-[#34D399] text-7xl font-black">{fmt(count)}</div>
-        <div className="big-label">unique drinks<br />made this year</div>
-        <p className="text-[#9896A4] text-sm mt-6 text-center leading-relaxed max-w-xs">
-          From classics to house specials,<br />no two nights tasted the same.
-        </p>
+        <GlassCard>
+          <div className="eyebrow">Our menu in numbers</div>
+          <div className="text-[#34D399] text-7xl font-black mt-3">{fmt(count)}</div>
+          <div className="big-label">unique drinks<br />made this year</div>
+          <p className="text-[#9896A4] text-sm mt-5 text-center leading-relaxed">
+            From classics to house specials,<br />no two nights tasted the same.
+          </p>
+        </GlassCard>
       </div>
     </div>
   )
@@ -195,15 +238,15 @@ function SlidePartySize({ data, active }: { data: WrapData; active: boolean }) {
   const vibe = size >= 6 ? 'Big groups, big energy.' : size >= 4 ? 'Your crowd loves a good table.' : size >= 3 ? 'The sweet spot for good conversation.' : 'Intimate and intentional.'
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/party.jpg)', backgroundSize: 'cover', backgroundPosition: 'center top' }}>
-      {overlay('linear-gradient(to bottom, rgba(13,13,16,0.45) 0%, rgba(13,13,16,0.88) 50%, rgba(13,13,16,0.97) 100%)')}
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ justifyContent: 'flex-end', paddingBottom: 80 }}>
-        <div className="eyebrow">Average party size</div>
-        <div className="mt-3 text-[#F59E0B] text-8xl font-black">{size}</div>
-        <div className="big-label">guests per table</div>
-        <div className="mt-5 px-5 py-3 rounded-2xl text-sm text-center" style={{ background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(245,158,11,0.25)', color: '#F59E0B' }}>
+      <div className="abs-overlay" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.15) 40%, rgba(0,0,0,0.75) 65%, rgba(0,0,0,0.95) 100%)' }} />
+      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ justifyContent: 'flex-end', paddingBottom: 60 }}>
+        <div className="eyebrow mb-2">Average party size</div>
+        <div className="text-[#F59E0B] text-8xl font-black" style={{ textShadow: '0 2px 20px rgba(0,0,0,1)' }}>{size}</div>
+        <div className="big-label" style={{ textShadow: '0 1px 10px rgba(0,0,0,1)' }}>guests per table</div>
+        <div className="mt-5 px-5 py-3 rounded-2xl text-sm text-center" style={{ background: 'rgba(245,158,11,0.15)', border: '1px solid rgba(245,158,11,0.3)', color: '#F59E0B', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}>
           {vibe}
         </div>
-        <p className="text-[#9896A4] text-xs mt-5 text-center">Every size of crew is welcome here.</p>
+        <p className="text-[#C4C2CC] text-xs mt-4 text-center" style={{ textShadow: '0 1px 6px rgba(0,0,0,1)' }}>Every size of crew is welcome here.</p>
       </div>
     </div>
   )
@@ -215,12 +258,14 @@ function SlideCategory({ data, active }: { data: WrapData; active: boolean }) {
   return (
     <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a1010 0%, #0D0D10 60%)' }}>
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="eyebrow">Your crowd's flavour</div>
-        <div className="mt-6 text-white text-4xl font-black text-center">
-          {data.topCategory ?? '—'}
-        </div>
-        <p className="text-[#9896A4] text-sm mt-3 text-center">were the most ordered<br />category this year</p>
-        <div className="mt-8 text-[#5A5865] text-xs text-center">Arkib guests know what they want.</div>
+        <GlassCard>
+          <div className="eyebrow">Your crowd's flavour</div>
+          <div className="text-white text-4xl font-black mt-4 text-center">
+            {data.topCategory ?? '—'}
+          </div>
+          <p className="text-[#9896A4] text-sm mt-3 text-center">were the most ordered<br />category this year</p>
+          <div className="mt-6 text-[#5A5865] text-xs text-center">Arkib guests know what they want.</div>
+        </GlassCard>
       </div>
     </div>
   )
@@ -252,28 +297,27 @@ function SlideEvents({ active }: { active: boolean }) {
 
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/tiger-stool.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('rgba(8,4,14,0.90)')}
+      <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.44)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="eyebrow">We showed up</div>
-        <div className="mt-3 text-white text-2xl font-black">5 events.<br />One unforgettable year.</div>
-        <div className="mt-6 w-full max-w-xs" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {events.map((name, i) => (
-            <div
-              key={i}
-              style={{
+        <GlassCard>
+          <div className="eyebrow">We showed up</div>
+          <div className="text-white text-xl font-black mt-3 text-center">5 events.<br />One unforgettable year.</div>
+          <div className="mt-5 w-full" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {events.map((name, i) => (
+              <div key={i} style={{
                 transition: 'opacity 0.4s ease, transform 0.4s ease',
                 opacity: revealed > i ? 1 : 0,
                 transform: revealed > i ? 'translateX(0)' : 'translateX(-16px)',
-                background: 'rgba(236,72,153,0.08)',
-                border: '1px solid rgba(236,72,153,0.18)',
-                padding: '10px 16px', borderRadius: '12px',
-              }}
-            >
-              <span className="text-[#F0EEF6] text-sm font-medium leading-tight">{name}</span>
-            </div>
-          ))}
-        </div>
-        <p className="text-[#5A5865] text-xs mt-6 text-center">The bar came alive beyond the bar.</p>
+                background: 'rgba(236,72,153,0.1)',
+                border: '1px solid rgba(236,72,153,0.2)',
+                padding: '9px 14px', borderRadius: 10,
+              }}>
+                <span className="text-[#F0EEF6] text-sm font-medium">{name}</span>
+              </div>
+            ))}
+          </div>
+          <p className="text-[#5A5865] text-xs mt-5 text-center">The bar came alive beyond the bar.</p>
+        </GlassCard>
       </div>
     </div>
   )
@@ -284,19 +328,21 @@ function SlideClosing({ active }: { active: boolean }) {
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-interior.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('linear-gradient(160deg, rgba(13,13,16,0.88) 0%, rgba(26,10,46,0.90) 50%, rgba(13,13,16,0.88) 100%)')}
+      <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.44)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="text-[#8B5CF6] text-sm font-semibold tracking-[0.3em] uppercase mb-4">Thank you</div>
-        <h1 className="text-4xl font-black text-white leading-tight text-center px-4">
-          Here's to making
-          <span className="text-transparent bg-clip-text block" style={{ backgroundImage: 'linear-gradient(135deg, #8B5CF6, #EC4899)' }}>
-            2027 legendary.
-          </span>
-        </h1>
-        <p className="text-[#C4C2CC] text-sm mt-8 text-center max-w-xs leading-relaxed px-4">
-          To every guest, every staff member, every late night and every last call — Arkib is nothing without you.
-        </p>
-        <div className="mt-10 text-[#5A5865] text-xs tracking-widest uppercase">arkibbar.com</div>
+        <GlassCard>
+          <div className="text-[#8B5CF6] text-sm font-semibold tracking-[0.3em] uppercase mb-4">Thank you</div>
+          <h1 className="text-4xl font-black text-white leading-tight text-center">
+            Here's to making
+            <span className="text-transparent bg-clip-text block" style={{ backgroundImage: 'linear-gradient(135deg, #8B5CF6, #EC4899)' }}>
+              2027 legendary.
+            </span>
+          </h1>
+          <p className="text-[#C4C2CC] text-sm mt-6 text-center leading-relaxed">
+            To every guest, every staff member,<br />every late night and every last call —<br />Arkib is nothing without you.
+          </p>
+          <div className="mt-6 text-[#5A5865] text-xs tracking-widest uppercase">arkibbar.com</div>
+        </GlassCard>
       </div>
     </div>
   )
@@ -343,61 +389,27 @@ export function WrapClient({ data }: { data: WrapData }) {
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { background: #0D0D10; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
         .wrap-shell {
-          position: relative;
-          width: 390px;
-          height: 844px;
-          max-height: 100vh;
-          overflow: hidden;
-          border-radius: 32px;
+          position: relative; width: 390px; height: 844px; max-height: 100vh;
+          overflow: hidden; border-radius: 32px; cursor: pointer; user-select: none;
           box-shadow: 0 40px 120px rgba(139,92,246,0.25), 0 0 0 1px rgba(255,255,255,0.05);
-          cursor: pointer;
-          user-select: none;
         }
         @media (max-width: 430px) {
           .wrap-shell { width: 100vw; height: 100dvh; border-radius: 0; }
           body { padding: 0; }
         }
-        .slide-bg {
-          position: absolute; inset: 0;
-          display: flex; flex-direction: column;
-          align-items: center; justify-content: center;
-        }
+        .slide-bg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .abs-overlay { position: absolute; inset: 0; }
         .slide-content {
           position: relative; z-index: 1;
-          display: flex; flex-direction: column;
-          align-items: center; justify-content: center;
+          display: flex; flex-direction: column; align-items: center; justify-content: center;
           padding: 32px 24px; text-align: center; width: 100%; height: 100%;
         }
-        .eyebrow {
-          font-size: 11px; font-weight: 600; letter-spacing: 0.25em;
-          text-transform: uppercase; color: #9896A4; margin-bottom: 4px;
-          text-shadow: 0 1px 8px rgba(0,0,0,0.9);
-        }
-        .big-number {
-          font-size: 72px; font-weight: 900; line-height: 1;
-          color: #8B5CF6; margin-top: 12px;
-          text-shadow: 0 2px 20px rgba(0,0,0,0.8);
-        }
-        .big-label {
-          font-size: 22px; font-weight: 700; color: #F0EEF6;
-          margin-top: 8px; line-height: 1.3;
-          text-shadow: 0 1px 12px rgba(0,0,0,0.9);
-        }
-        .slide-content p, .slide-content div, .slide-content h1, .slide-content h2, .slide-content span {
-          text-shadow: 0 1px 10px rgba(0,0,0,0.8);
-        }
-        .progress-bar {
-          position: absolute; top: 0; left: 0; right: 0;
-          display: flex; gap: 4px; padding: 16px 16px 0;
-          z-index: 10;
-        }
-        .progress-segment {
-          flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.15); overflow: hidden;
-        }
-        .progress-fill {
-          height: 100%; border-radius: 2px; background: white;
-          transition: width 0.3s ease;
-        }
+        .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: #9896A4; margin-bottom: 4px; }
+        .big-number { font-size: 72px; font-weight: 900; line-height: 1; color: #8B5CF6; margin-top: 12px; }
+        .big-label { font-size: 22px; font-weight: 700; color: #F0EEF6; margin-top: 8px; line-height: 1.3; }
+        .progress-bar { position: absolute; top: 0; left: 0; right: 0; display: flex; gap: 4px; padding: 16px 16px 0; z-index: 10; }
+        .progress-segment { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.2); overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 2px; background: white; transition: width 0.3s ease; }
       `}</style>
 
       <div className="wrap-shell" onClick={handleClick}>
@@ -425,7 +437,7 @@ export function WrapClient({ data }: { data: WrapData }) {
           {slides.map((_, i) => (
             <div key={i} onClick={e => { e.stopPropagation(); setSlide(i) }} style={{
               width: i === slide ? 20 : 6, height: 6, borderRadius: 3,
-              background: i === slide ? '#8B5CF6' : 'rgba(255,255,255,0.2)',
+              background: i === slide ? '#8B5CF6' : 'rgba(255,255,255,0.25)',
               transition: 'all 0.3s ease', cursor: 'pointer',
             }} />
           ))}
