@@ -422,64 +422,91 @@ export function WrapClient({ data }: { data: WrapData }) {
   const [slide, setSlide] = useState(0)
   const shellRef = useRef<HTMLDivElement>(null)
   const [sharing, setSharing] = useState(false)
+  // Incrementing this key causes slide components to remount → animations replay from scratch
+  const [replayKey, setReplayKey] = useState(0)
 
-  // Capture the current slide as a PNG and share/download it
-  const shareSlide = useCallback(async (e: React.MouseEvent) => {
+  const saveSlideAsVideo = useCallback(async (e: React.MouseEvent) => {
     e.stopPropagation()
     if (sharing || !shellRef.current) return
     setSharing(true)
+
+    const shell = shellRef.current
+    const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
+
     try {
       const h2c = (await import('html2canvas')).default
-      const shell = shellRef.current
-      const sc = await h2c(shell, {
-        useCORS: true,
-        allowTaint: true,
-        scale: 3, // 3× = very sharp on retina / Instagram
-        width: shell.offsetWidth,
-        height: shell.offsetHeight,
-        backgroundColor: '#0D0D10',
-        ignoreElements: (el) => el.classList.contains('export-hide'),
-      })
 
-      await new Promise<void>((resolve) => {
-        sc.toBlob(async (blob) => {
-          if (!blob) { resolve(); return }
-          const file = new File([blob], `arkib-2026-slide-${slide + 1}.png`, { type: 'image/png' })
+      // Replay animation from scratch
+      setReplayKey(k => k + 1)
+      await wait(80) // let React re-render
 
-          // On mobile: Web Share API → native share sheet → Instagram Stories
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try { await navigator.share({ files: [file], title: 'Arkib 2026 Wrapped' }) }
-            catch { /* user dismissed */ }
-          } else {
-            // Desktop fallback: download the PNG
-            const url = URL.createObjectURL(blob)
-            const a = document.createElement('a')
-            a.href = url
-            a.download = file.name
-            a.click()
-            URL.revokeObjectURL(url)
-          }
-          resolve()
-        }, 'image/png')
-      })
+      const dpr = 2
+      const recordCanvas = document.createElement('canvas')
+      recordCanvas.width = shell.offsetWidth * dpr
+      recordCanvas.height = shell.offsetHeight * dpr
+      const ctx = recordCanvas.getContext('2d')!
+
+      const mimeType = MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')
+        ? 'video/mp4;codecs=avc1'
+        : MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm'
+
+      const stream = recordCanvas.captureStream(10)
+      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 })
+      const chunks: Blob[] = []
+      recorder.ondataavailable = ev => { if (ev.data.size > 0) chunks.push(ev.data) }
+      recorder.start(100)
+
+      // Capture frames for 3.5 seconds at ~5fps (html2canvas is ~150-200ms per frame)
+      const recordDuration = 3500
+      const start = Date.now()
+      while (Date.now() - start < recordDuration) {
+        const frame = await h2c(shell, {
+          useCORS: true, allowTaint: true, scale: dpr,
+          width: shell.offsetWidth, height: shell.offsetHeight,
+          backgroundColor: '#0D0D10',
+          ignoreElements: el => el.classList.contains('export-hide'),
+        })
+        ctx.drawImage(frame, 0, 0, recordCanvas.width, recordCanvas.height)
+        await wait(50) // small gap between frames
+      }
+
+      recorder.stop()
+      await new Promise<void>(r => { recorder.onstop = () => r() })
+
+      const ext = mimeType.startsWith('video/mp4') ? 'mp4' : 'webm'
+      const blob = new Blob(chunks, { type: mimeType })
+      const file = new File([blob], `arkib-2026-slide-${slide + 1}.${ext}`, { type: mimeType })
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'Arkib 2026 Wrapped' }) }
+        catch { /* user dismissed */ }
+      } else {
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url; a.download = file.name; a.click()
+        URL.revokeObjectURL(url)
+      }
     } finally {
       setSharing(false)
     }
   }, [sharing, slide])
 
+  const rk = replayKey
   const slides = [
-    <SlideIntro key="intro" active={slide === 0} />,
-    <SlideGuests key="guests" data={data} active={slide === 1} />,
-    <SlideDrinks key="drinks" data={data} active={slide === 2} />,
-    <SlideTopCocktail key="top" data={data} active={slide === 3} />,
-    <SlideBusiestNight key="busiest" data={data} active={slide === 4} />,
-    <SlideTopDay key="topday" data={data} active={slide === 5} />,
-    <SlideUniqueCocktails key="unique" data={data} active={slide === 6} />,
-    <SlidePartySize key="party" data={data} active={slide === 7} />,
-    <SlideCategory key="category" data={data} active={slide === 8} />,
-    <SlideEvents key="events" active={slide === 9} />,
-    <SlideBartenders key="bartenders" active={slide === 10} />,
-    <SlideClosing key="closing" active={slide === 11} />,
+    <SlideIntro key={`intro-${rk}`} active={slide === 0} />,
+    <SlideGuests key={`guests-${rk}`} data={data} active={slide === 1} />,
+    <SlideDrinks key={`drinks-${rk}`} data={data} active={slide === 2} />,
+    <SlideTopCocktail key={`top-${rk}`} data={data} active={slide === 3} />,
+    <SlideBusiestNight key={`busiest-${rk}`} data={data} active={slide === 4} />,
+    <SlideTopDay key={`topday-${rk}`} data={data} active={slide === 5} />,
+    <SlideUniqueCocktails key={`unique-${rk}`} data={data} active={slide === 6} />,
+    <SlidePartySize key={`party-${rk}`} data={data} active={slide === 7} />,
+    <SlideCategory key={`category-${rk}`} data={data} active={slide === 8} />,
+    <SlideEvents key={`events-${rk}`} active={slide === 9} />,
+    <SlideBartenders key={`bartenders-${rk}`} active={slide === 10} />,
+    <SlideClosing key={`closing-${rk}`} active={slide === 11} />,
   ]
 
   const next = useCallback(() => setSlide(s => Math.min(s + 1, slides.length - 1)), [slides.length])
@@ -553,7 +580,7 @@ export function WrapClient({ data }: { data: WrapData }) {
         {/* Instagram share button — hidden from captures */}
         <button
           className="export-hide"
-          onClick={shareSlide}
+          onClick={saveSlideAsVideo}
           style={{
             position: 'absolute', top: 14, right: 16, zIndex: 20,
             background: sharing
@@ -582,7 +609,7 @@ export function WrapClient({ data }: { data: WrapData }) {
               <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
             </svg>
           )}
-          {sharing ? 'Preparing…' : 'Share to Story'}
+          {sharing ? 'Recording…' : 'Save as Video'}
         </button>
 
         <style>{`@keyframes spin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }`}</style>
