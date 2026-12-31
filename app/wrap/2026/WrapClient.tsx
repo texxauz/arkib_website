@@ -46,7 +46,7 @@ function useCountUp(target: number, active: boolean, duration = 1400) {
 
 function SlideIntro({ active }: { active: boolean }) {
   const [show, setShow] = useState(false)
-  useEffect(() => { if (active) setTimeout(() => setShow(true), 100) else setShow(false) }, [active])
+  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0D0D10 0%, #1a0a2e 50%, #0D0D10 100%)' }}>
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -81,7 +81,7 @@ function SlideIntro({ active }: { active: boolean }) {
 function SlideGuests({ data, active }: { data: WrapData; active: boolean }) {
   const count = useCountUp(data.totalCovers, active)
   const [show, setShow] = useState(false)
-  useEffect(() => { if (active) setTimeout(() => setShow(true), 100) else setShow(false) }, [active])
+  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a1628 0%, #0D0D10 60%)' }}>
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
@@ -104,7 +104,7 @@ function SlideGuests({ data, active }: { data: WrapData; active: boolean }) {
 function SlideDrinks({ data, active }: { data: WrapData; active: boolean }) {
   const count = useCountUp(data.totalDrinks, active)
   const [show, setShow] = useState(false)
-  useEffect(() => { if (active) setTimeout(() => setShow(true), 100) else setShow(false) }, [active])
+  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #1a0a2e 0%, #0D0D10 60%)' }}>
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
@@ -125,7 +125,7 @@ function SlideDrinks({ data, active }: { data: WrapData; active: boolean }) {
 function SlideTopCocktail({ data, active }: { data: WrapData; active: boolean }) {
   const count = useCountUp(data.topCocktail?.count ?? 0, active)
   const [show, setShow] = useState(false)
-  useEffect(() => { if (active) setTimeout(() => setShow(true), 100) else setShow(false) }, [active])
+  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   const pct = data.totalDrinks > 0 && data.topCocktail
     ? Math.round((data.topCocktail.count / data.totalDrinks) * 100)
     : 0
@@ -151,7 +151,7 @@ function SlideTopCocktail({ data, active }: { data: WrapData; active: boolean })
 function SlideBusiestNight({ data, active }: { data: WrapData; active: boolean }) {
   const count = useCountUp(data.busiestDayTransactions, active)
   const [show, setShow] = useState(false)
-  useEffect(() => { if (active) setTimeout(() => setShow(true), 100) else setShow(false) }, [active])
+  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a1a0a 0%, #0D0D10 60%)' }}>
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
@@ -216,7 +216,7 @@ function SlideMembers({ data, active }: { data: WrapData; active: boolean }) {
   const total = useCountUp(data.totalMembers, active)
   const newOnes = useCountUp(data.newMembersThisYear, active)
   const [show, setShow] = useState(false)
-  useEffect(() => { if (active) setTimeout(() => setShow(true), 100) else setShow(false) }, [active])
+  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #1a001a 0%, #0D0D10 60%)' }}>
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
@@ -236,7 +236,7 @@ function SlideMembers({ data, active }: { data: WrapData; active: boolean }) {
 
 function SlideCategory({ data, active }: { data: WrapData; active: boolean }) {
   const [show, setShow] = useState(false)
-  useEffect(() => { if (active) setTimeout(() => setShow(true), 100) else setShow(false) }, [active])
+  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   const catEmoji: Record<string, string> = {
     'House Cocktails': '🍹',
     'Classic Cocktails': '🥂',
@@ -267,7 +267,7 @@ function SlideCategory({ data, active }: { data: WrapData; active: boolean }) {
 
 function SlideClosing({ active }: { active: boolean }) {
   const [show, setShow] = useState(false)
-  useEffect(() => { if (active) setTimeout(() => setShow(true), 100) else setShow(false) }, [active])
+  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0D0D10 0%, #1a0a2e 50%, #0D0D10 100%)' }}>
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
