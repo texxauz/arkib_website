@@ -40,7 +40,6 @@ function useCountUp(target: number, active: boolean, duration = 1400) {
   return val
 }
 
-// Dark overlay helpers
 const overlay = (css: string) => (
   <div className="absolute inset-0" style={{ background: css }} />
 )
@@ -50,7 +49,7 @@ function SlideIntro({ active }: { active: boolean }) {
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/tiger-coaster.png)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('linear-gradient(160deg, rgba(13,13,16,0.6) 0%, rgba(26,10,46,0.68) 50%, rgba(13,13,16,0.6) 100%)')}
+      {overlay('linear-gradient(160deg, rgba(13,13,16,0.82) 0%, rgba(26,10,46,0.88) 50%, rgba(13,13,16,0.82) 100%)')}
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <div className="text-[#8B5CF6] text-sm font-semibold tracking-[0.3em] uppercase mb-4">Arkib Bar</div>
         <h1 className="text-5xl font-black text-white leading-tight mb-4">
@@ -72,7 +71,7 @@ function SlideGuests({ data, active }: { data: WrapData; active: boolean }) {
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-interior.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('linear-gradient(to bottom, rgba(10,22,40,0.72) 0%, rgba(13,13,16,0.78) 100%)')}
+      {overlay('linear-gradient(to bottom, rgba(10,22,40,0.88) 0%, rgba(13,13,16,0.92) 100%)')}
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <div className="eyebrow">This year</div>
         <div className="big-number" style={{ color: '#60A5FA' }}>{fmt(count)}</div>
@@ -91,7 +90,7 @@ function SlideDrinks({ data, active }: { data: WrapData; active: boolean }) {
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/brick-wall.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('rgba(8,4,16,0.72)')}
+      {overlay('rgba(8,4,16,0.88)')}
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <div className="eyebrow">Poured with love</div>
         <div className="big-number" style={{ backgroundImage: 'linear-gradient(135deg, #8B5CF6, #EC4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
@@ -115,7 +114,7 @@ function SlideTopCocktail({ data, active }: { data: WrapData; active: boolean })
     : 0
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/fu-chuk-barley.png)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('linear-gradient(to right, rgba(13,13,16,0.95) 52%, rgba(13,13,16,0.25) 100%)')}
+      {overlay('linear-gradient(to right, rgba(13,13,16,0.97) 58%, rgba(13,13,16,0.55) 100%)')}
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ alignItems: 'flex-start', paddingLeft: 32 }}>
         <div className="eyebrow" style={{ textAlign: 'left' }}>Cocktail of the year</div>
         <h2 className="text-3xl font-black text-white mt-4 leading-tight" style={{ maxWidth: 200, textAlign: 'left' }}>
@@ -196,7 +195,7 @@ function SlidePartySize({ data, active }: { data: WrapData; active: boolean }) {
   const vibe = size >= 6 ? 'Big groups, big energy.' : size >= 4 ? 'Your crowd loves a good table.' : size >= 3 ? 'The sweet spot for good conversation.' : 'Intimate and intentional.'
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/party.jpg)', backgroundSize: 'cover', backgroundPosition: 'center top' }}>
-      {overlay('linear-gradient(to bottom, rgba(13,13,16,0.35) 0%, rgba(13,13,16,0.75) 55%, rgba(13,13,16,0.95) 100%)')}
+      {overlay('linear-gradient(to bottom, rgba(13,13,16,0.45) 0%, rgba(13,13,16,0.88) 50%, rgba(13,13,16,0.97) 100%)')}
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ justifyContent: 'flex-end', paddingBottom: 80 }}>
         <div className="eyebrow">Average party size</div>
         <div className="mt-3 text-[#F59E0B] text-8xl font-black">{size}</div>
@@ -253,7 +252,7 @@ function SlideEvents({ active }: { active: boolean }) {
 
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/tiger-stool.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('rgba(8,4,14,0.78)')}
+      {overlay('rgba(8,4,14,0.90)')}
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <div className="eyebrow">We showed up</div>
         <div className="mt-3 text-white text-2xl font-black">5 events.<br />One unforgettable year.</div>
@@ -285,7 +284,7 @@ function SlideClosing({ active }: { active: boolean }) {
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-interior.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {overlay('linear-gradient(160deg, rgba(13,13,16,0.82) 0%, rgba(26,10,46,0.82) 50%, rgba(13,13,16,0.82) 100%)')}
+      {overlay('linear-gradient(160deg, rgba(13,13,16,0.88) 0%, rgba(26,10,46,0.90) 50%, rgba(13,13,16,0.88) 100%)')}
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <div className="text-[#8B5CF6] text-sm font-semibold tracking-[0.3em] uppercase mb-4">Thank you</div>
         <h1 className="text-4xl font-black text-white leading-tight text-center px-4">
@@ -371,15 +370,21 @@ export function WrapClient({ data }: { data: WrapData }) {
         }
         .eyebrow {
           font-size: 11px; font-weight: 600; letter-spacing: 0.25em;
-          text-transform: uppercase; color: #7A7885; margin-bottom: 4px;
+          text-transform: uppercase; color: #9896A4; margin-bottom: 4px;
+          text-shadow: 0 1px 8px rgba(0,0,0,0.9);
         }
         .big-number {
           font-size: 72px; font-weight: 900; line-height: 1;
           color: #8B5CF6; margin-top: 12px;
+          text-shadow: 0 2px 20px rgba(0,0,0,0.8);
         }
         .big-label {
           font-size: 22px; font-weight: 700; color: #F0EEF6;
           margin-top: 8px; line-height: 1.3;
+          text-shadow: 0 1px 12px rgba(0,0,0,0.9);
+        }
+        .slide-content p, .slide-content div, .slide-content h1, .slide-content h2, .slide-content span {
+          text-shadow: 0 1px 10px rgba(0,0,0,0.8);
         }
         .progress-bar {
           position: absolute; top: 0; left: 0; right: 0;
