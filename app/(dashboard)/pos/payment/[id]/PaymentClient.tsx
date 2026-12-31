@@ -424,21 +424,27 @@ export function PaymentClient({
                   <span className="text-[#F0EEF6] text-sm">Service Charge</span>
                   <span className="text-[#5A5865] text-xs ml-2">{pct(serviceChargePct)}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setServiceChargeOn(v => !v)}
-                  className={`relative w-10 h-5 rounded-full transition-colors ${
-                    serviceChargeOn ? 'bg-[#8B5CF6]' : 'bg-[#2A2A30]'
-                  }`}
-                  aria-checked={serviceChargeOn}
-                  role="switch"
-                >
-                  <span
-                    className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                      serviceChargeOn ? 'translate-x-5' : 'translate-x-0'
+                {isAdmin ? (
+                  <button
+                    type="button"
+                    onClick={() => setServiceChargeOn(v => !v)}
+                    className={`relative w-10 h-5 rounded-full transition-colors ${
+                      serviceChargeOn ? 'bg-[#8B5CF6]' : 'bg-[#2A2A30]'
                     }`}
-                  />
-                </button>
+                    aria-checked={serviceChargeOn}
+                    role="switch"
+                  >
+                    <span
+                      className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${
+                        serviceChargeOn ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                ) : (
+                  <span className={`text-xs font-medium ${serviceChargeOn ? 'text-[#8B5CF6]' : 'text-[#5A5865]'}`}>
+                    {serviceChargeOn ? 'On' : 'Off'}
+                  </span>
+                )}
               </label>
 
               {taxPct > 0 && (
