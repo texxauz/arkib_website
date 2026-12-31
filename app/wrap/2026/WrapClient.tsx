@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
 interface WrapData {
   totalDrinks: number
@@ -420,6 +420,44 @@ function SlideClosing({ active }: { active: boolean }) {
 
 export function WrapClient({ data }: { data: WrapData }) {
   const [slide, setSlide] = useState(0)
+  const shellRef = useRef<HTMLDivElement>(null)
+  const [saving, setSaving] = useState(false)
+
+  const saveSlide = useCallback(async (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (saving || !shellRef.current) return
+    setSaving(true)
+    try {
+      const h2c = (await import('html2canvas')).default
+      const canvas = await h2c(shellRef.current, {
+        useCORS: true,
+        allowTaint: true,
+        scale: 2,
+        width: shellRef.current.offsetWidth,
+        height: shellRef.current.offsetHeight,
+        backgroundColor: null,
+      })
+      canvas.toBlob(async (blob) => {
+        if (!blob) return
+        const file = new File([blob], `arkib-2026-wrapped-${slide + 1}.png`, { type: 'image/png' })
+        // Use Web Share API on mobile (shows Instagram in share sheet on iPhone)
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'Arkib 2026 Wrapped' })
+        } else {
+          // Fallback: direct download
+          const url = URL.createObjectURL(blob)
+          const a = document.createElement('a')
+          a.href = url
+          a.download = file.name
+          a.click()
+          URL.revokeObjectURL(url)
+        }
+        setSaving(false)
+      }, 'image/png')
+    } catch {
+      setSaving(false)
+    }
+  }, [saving, slide])
 
   const slides = [
     <SlideIntro key="intro" active={slide === 0} />,
@@ -483,7 +521,7 @@ export function WrapClient({ data }: { data: WrapData }) {
         .progress-fill { height: 100%; border-radius: 2px; background: white; transition: width 0.3s ease; }
       `}</style>
 
-      <div className="wrap-shell" onClick={handleClick}>
+      <div className="wrap-shell" ref={shellRef} onClick={handleClick}>
         <div className="progress-bar">
           {slides.map((_, i) => (
             <div key={i} className="progress-segment">
@@ -503,6 +541,28 @@ export function WrapClient({ data }: { data: WrapData }) {
             {s}
           </div>
         ))}
+
+        {/* Save / Share button */}
+        <button
+          onClick={saveSlide}
+          style={{
+            position: 'absolute', top: 14, right: 16, zIndex: 20,
+            background: 'rgba(8,6,14,0.65)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+            border: '1px solid rgba(255,255,255,0.12)', borderRadius: 40,
+            padding: '7px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
+            color: saving ? '#5A5865' : '#FFFFFF', fontSize: 11, fontWeight: 600, letterSpacing: '0.08em',
+            transition: 'opacity 0.2s',
+          }}
+        >
+          {saving ? (
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ animation: 'spin 1s linear infinite' }}><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          ) : (
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          )}
+          {saving ? 'Saving…' : 'Share'}
+        </button>
+
+        <style>{`@keyframes spin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }`}</style>
 
         <div style={{ position: 'absolute', bottom: 28, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 6, zIndex: 10 }}>
           {slides.map((_, i) => (
