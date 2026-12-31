@@ -21,22 +21,23 @@ function fmt(n: number) {
   return String(n)
 }
 
-function useCountUp(target: number, active: boolean, duration = 1400) {
+function useCountUp(target: number, active: boolean, duration = 1400, slowMult = 1) {
   const [val, setVal] = useState(0)
+  const d = duration * slowMult
   useEffect(() => {
     if (!active) { setVal(0); return }
     let start: number | null = null
     let raf: number
     const step = (ts: number) => {
       if (!start) start = ts
-      const prog = Math.min((ts - start) / duration, 1)
+      const prog = Math.min((ts - start) / d, 1)
       const ease = 1 - Math.pow(1 - prog, 3)
       setVal(Math.round(ease * target))
       if (prog < 1) raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
-  }, [active, target, duration])
+  }, [active, target, d])
   return val
 }
 
@@ -61,13 +62,14 @@ function GlassCard({ children, style }: { children: React.ReactNode; style?: Rea
   )
 }
 
-function SlideIntro({ active }: { active: boolean }) {
+function SlideIntro({ active, slowAnim = false }: { active: boolean; slowAnim?: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const td = slowAnim ? 'duration-[2000ms]' : 'duration-700'
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/tiger-coaster.png)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
       <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.38)' }} />
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+      <div className={`slide-content transition-all ${td} ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow" style={{ color: '#8B5CF6' }}>Arkib Bar</div>
           <h1 className="text-5xl font-black text-white leading-tight mt-3 mb-2 text-center">
@@ -84,14 +86,16 @@ function SlideIntro({ active }: { active: boolean }) {
   )
 }
 
-function SlideGuests({ data, active }: { data: WrapData; active: boolean }) {
-  const count = useCountUp(data.totalCovers, active)
+function SlideGuests({ data, active, slowAnim = false }: { data: WrapData; active: boolean; slowAnim?: boolean }) {
+  const sm = slowAnim ? 3 : 1
+  const count = useCountUp(data.totalCovers, active, 1400, sm)
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const td = slowAnim ? 'duration-[2000ms]' : 'duration-700'
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-interior.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
       <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+      <div className={`slide-content transition-all ${td} ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow">This year</div>
           <div className="big-number" style={{ color: '#60A5FA' }}>{fmt(count)}</div>
@@ -105,14 +109,16 @@ function SlideGuests({ data, active }: { data: WrapData; active: boolean }) {
   )
 }
 
-function SlideDrinks({ data, active }: { data: WrapData; active: boolean }) {
-  const count = useCountUp(data.totalDrinks, active)
+function SlideDrinks({ data, active, slowAnim = false }: { data: WrapData; active: boolean; slowAnim?: boolean }) {
+  const sm = slowAnim ? 3 : 1
+  const count = useCountUp(data.totalDrinks, active, 1400, sm)
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const td = slowAnim ? 'duration-[2000ms]' : 'duration-700'
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/brick-wall.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
       <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+      <div className={`slide-content transition-all ${td} ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow">Poured with love</div>
           <div className="big-number" style={{ backgroundImage: 'linear-gradient(135deg, #8B5CF6, #EC4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
@@ -128,17 +134,19 @@ function SlideDrinks({ data, active }: { data: WrapData; active: boolean }) {
   )
 }
 
-function SlideTopCocktail({ data, active }: { data: WrapData; active: boolean }) {
-  const count = useCountUp(data.topCocktail?.count ?? 0, active)
+function SlideTopCocktail({ data, active, slowAnim = false }: { data: WrapData; active: boolean; slowAnim?: boolean }) {
+  const sm = slowAnim ? 3 : 1
+  const count = useCountUp(data.topCocktail?.count ?? 0, active, 1400, sm)
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const td = slowAnim ? 'duration-[2000ms]' : 'duration-700'
   const pct = data.totalDrinks > 0 && data.topCocktail
     ? Math.round((data.topCocktail.count / data.totalDrinks) * 100)
     : 0
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/fu-chuk-barley.png)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
       <div className="abs-overlay" style={{ background: 'linear-gradient(to right, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.15) 100%)' }} />
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ justifyContent: 'center', alignItems: 'flex-start' }}>
+      <div className={`slide-content transition-all ${td} ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ justifyContent: 'center', alignItems: 'flex-start' }}>
         <div style={{
           background: 'rgba(8,6,14,0.68)',
           backdropFilter: 'blur(20px)',
@@ -168,14 +176,16 @@ function SlideTopCocktail({ data, active }: { data: WrapData; active: boolean })
   )
 }
 
-function SlideBusiestNight({ data, active }: { data: WrapData; active: boolean }) {
-  const count = useCountUp(data.busiestDayTransactions, active)
+function SlideBusiestNight({ data, active, slowAnim = false }: { data: WrapData; active: boolean; slowAnim?: boolean }) {
+  const sm = slowAnim ? 3 : 1
+  const count = useCountUp(data.busiestDayTransactions, active, 1400, sm)
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const td = slowAnim ? 'duration-[2000ms]' : 'duration-700'
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bartenders.png)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
       <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+      <div className={`slide-content transition-all ${td} ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow">Wildest night</div>
           <div className="text-[#10B981] text-5xl font-black mt-3">{fmt(count)}</div>
@@ -191,13 +201,14 @@ function SlideBusiestNight({ data, active }: { data: WrapData; active: boolean }
   )
 }
 
-function SlideTopDay({ data, active }: { data: WrapData; active: boolean }) {
+function SlideTopDay({ data, active, slowAnim = false }: { data: WrapData; active: boolean; slowAnim?: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const td = slowAnim ? 'duration-[2000ms]' : 'duration-700'
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-tools.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
       <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+      <div className={`slide-content transition-all ${td} ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow">Your busiest day of the week</div>
           <div className="text-transparent bg-clip-text text-6xl font-black mt-3" style={{ backgroundImage: 'linear-gradient(135deg, #A78BFA, #EC4899)' }}>
@@ -213,14 +224,16 @@ function SlideTopDay({ data, active }: { data: WrapData; active: boolean }) {
   )
 }
 
-function SlideUniqueCocktails({ data, active }: { data: WrapData; active: boolean }) {
-  const count = useCountUp(data.uniqueCocktails, active)
+function SlideUniqueCocktails({ data, active, slowAnim = false }: { data: WrapData; active: boolean; slowAnim?: boolean }) {
+  const sm = slowAnim ? 3 : 1
+  const count = useCountUp(data.uniqueCocktails, active, 1400, sm)
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const td = slowAnim ? 'duration-[2000ms]' : 'duration-700'
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-tools.jpg)', backgroundSize: 'cover', backgroundPosition: 'center bottom' }}>
       <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+      <div className={`slide-content transition-all ${td} ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow">Our menu in numbers</div>
           <div className="text-[#34D399] text-7xl font-black mt-3">{fmt(count)}</div>
@@ -234,15 +247,16 @@ function SlideUniqueCocktails({ data, active }: { data: WrapData; active: boolea
   )
 }
 
-function SlidePartySize({ data, active }: { data: WrapData; active: boolean }) {
+function SlidePartySize({ data, active, slowAnim = false }: { data: WrapData; active: boolean; slowAnim?: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const td = slowAnim ? 'duration-[2000ms]' : 'duration-700'
   const size = data.avgPartySize
   const vibe = size >= 6 ? 'Big groups, big energy.' : size >= 4 ? 'Your crowd loves a good table.' : size >= 3 ? 'The sweet spot for good conversation.' : 'Intimate and intentional.'
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/party.jpg)', backgroundSize: 'cover', backgroundPosition: 'center top' }}>
       <div className="abs-overlay" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.15) 40%, rgba(0,0,0,0.75) 65%, rgba(0,0,0,0.95) 100%)' }} />
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ justifyContent: 'flex-end', paddingBottom: 60 }}>
+      <div className={`slide-content transition-all ${td} ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ justifyContent: 'flex-end', paddingBottom: 60 }}>
         <div className="eyebrow mb-2">Average party size</div>
         <div className="text-[#F59E0B] text-8xl font-black" style={{ textShadow: '0 2px 20px rgba(0,0,0,1)' }}>{size}</div>
         <div className="big-label" style={{ textShadow: '0 1px 10px rgba(0,0,0,1)' }}>guests per table</div>
@@ -255,13 +269,14 @@ function SlidePartySize({ data, active }: { data: WrapData; active: boolean }) {
   )
 }
 
-function SlideCategory({ data, active }: { data: WrapData; active: boolean }) {
+function SlideCategory({ data, active, slowAnim = false }: { data: WrapData; active: boolean; slowAnim?: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const td = slowAnim ? 'duration-[2000ms]' : 'duration-700'
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bartenders.png)', backgroundSize: 'cover', backgroundPosition: 'center top' }}>
       <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+      <div className={`slide-content transition-all ${td} ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow">Your crowd's flavour</div>
           <div className="text-white text-4xl font-black mt-4 text-center">
@@ -275,21 +290,22 @@ function SlideCategory({ data, active }: { data: WrapData; active: boolean }) {
   )
 }
 
-function SlideEvents({ active }: { active: boolean }) {
+function SlideEvents({ active, slowAnim = false }: { active: boolean; slowAnim?: boolean }) {
   const [show, setShow] = useState(false)
   const [revealed, setRevealed] = useState(0)
+  const mult = slowAnim ? 3 : 1
   useEffect(() => {
     if (active) {
       setTimeout(() => setShow(true), 100)
       const timers = [1, 2, 3, 4, 5].map((n) =>
-        setTimeout(() => setRevealed(n), 300 + n * 220)
+        setTimeout(() => setRevealed(n), (300 + n * 220) * mult)
       )
       return () => timers.forEach(clearTimeout)
     } else {
       setShow(false)
       setRevealed(0)
     }
-  }, [active])
+  }, [active, mult])
 
   const events = [
     'Private Table Cocktail Pairing',
@@ -302,7 +318,7 @@ function SlideEvents({ active }: { active: boolean }) {
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/tiger-stool.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
       <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.44)' }} />
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+      <div className={`slide-content transition-all ${slowAnim ? 'duration-[2000ms]' : 'duration-700'} ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow">We showed up</div>
           <div className="text-white text-xl font-black mt-3 text-center">5 events.<br />One unforgettable year.</div>
@@ -327,9 +343,10 @@ function SlideEvents({ active }: { active: boolean }) {
   )
 }
 
-function SlideBartenders({ active }: { active: boolean }) {
+function SlideBartenders({ active, slowAnim = false }: { active: boolean; slowAnim?: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const td = slowAnim ? 'duration-[2000ms]' : 'duration-700'
   return (
     <div className="slide-bg" style={{ background: '#0D0D10' }}>
       {/* Split background — Li Wei left, Marcus right */}
@@ -344,14 +361,14 @@ function SlideBartenders({ active }: { active: boolean }) {
       {/* Centre divider line */}
       <div style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', width: 1, background: 'rgba(255,255,255,0.12)', transform: 'translateX(-50%)', zIndex: 2 }} />
       {/* Top label */}
-      <div className={`transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}
+      <div className={`transition-all ${td} ${show ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}
         style={{ position: 'absolute', top: 56, left: 0, right: 0, zIndex: 3, display: 'flex', justifyContent: 'center' }}>
         <div style={{ background: 'rgba(8,6,14,0.72)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 40, padding: '8px 20px' }}>
           <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.25em', textTransform: 'uppercase', color: '#9896A4' }}>The hands behind every glass</span>
         </div>
       </div>
       {/* Bottom name cards */}
-      <div className={`transition-all duration-700 delay-200 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
+      <div className={`transition-all ${td} delay-200 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
         style={{ position: 'absolute', bottom: 60, left: 0, right: 0, zIndex: 3, display: 'flex', gap: 10, padding: '0 20px' }}>
         {[{ name: 'Li Wei', role: 'Bartender' }, { name: 'Marcus', role: 'Bartender' }].map((p) => (
           <div key={p.name} style={{ flex: 1, background: 'rgba(8,6,14,0.72)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: '14px 12px', textAlign: 'center' }}>
@@ -365,18 +382,21 @@ function SlideBartenders({ active }: { active: boolean }) {
   )
 }
 
-function SlideClosing({ active }: { active: boolean }) {
+function SlideClosing({ active, slowAnim = false }: { active: boolean; slowAnim?: boolean }) {
   const [show, setShow] = useState(false)
   const [showText, setShowText] = useState(false)
+  const mult = slowAnim ? 3 : 1
   useEffect(() => {
     if (active) {
       setTimeout(() => setShow(true), 100)
-      setTimeout(() => setShowText(true), 500)
+      setTimeout(() => setShowText(true), 500 * mult)
     } else {
       setShow(false)
       setShowText(false)
     }
-  }, [active])
+  }, [active, mult])
+  const td1 = slowAnim ? 'duration-[3000ms]' : 'duration-1000'
+  const td2 = slowAnim ? 'duration-[2000ms]' : 'duration-700'
   return (
     <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/stained-glass.jpg)', backgroundSize: 'cover', backgroundPosition: '50% 32%' }}>
       {/* Radial vignette centred on the stained glass window */}
@@ -384,9 +404,9 @@ function SlideClosing({ active }: { active: boolean }) {
       {/* Bottom fade so text sits on dark ground */}
       <div className="abs-overlay" style={{ background: 'linear-gradient(to bottom, transparent 38%, rgba(0,0,0,0.82) 100%)' }} />
 
-      <div className={`slide-content transition-all duration-1000 ${show ? 'opacity-100' : 'opacity-0'}`}
+      <div className={`slide-content transition-all ${td1} ${show ? 'opacity-100' : 'opacity-0'}`}
         style={{ justifyContent: 'flex-end', paddingBottom: 52 }}>
-        <div className={`transition-all duration-700 ${showText ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
+        <div className={`transition-all ${td2} ${showText ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
           style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', padding: '0 32px' }}>
 
           {/* Gold rule echoing the stained glass colour */}
@@ -440,7 +460,8 @@ export function WrapClient({ data }: { data: WrapData }) {
       setReplayKey(k => k + 1)
       await wait(80) // let React re-render
 
-      const dpr = 2
+      // scale=1 is ~4× faster than scale=2, giving ~15fps vs ~4fps
+      const dpr = 1
       const recordCanvas = document.createElement('canvas')
       recordCanvas.width = shell.offsetWidth * dpr
       recordCanvas.height = shell.offsetHeight * dpr
@@ -452,14 +473,14 @@ export function WrapClient({ data }: { data: WrapData }) {
           ? 'video/webm;codecs=vp9'
           : 'video/webm'
 
-      const stream = recordCanvas.captureStream(10)
+      const stream = recordCanvas.captureStream(15)
       const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 })
       const chunks: Blob[] = []
       recorder.ondataavailable = ev => { if (ev.data.size > 0) chunks.push(ev.data) }
       recorder.start(100)
 
-      // Capture frames for 3.5 seconds at ~5fps (html2canvas is ~150-200ms per frame)
-      const recordDuration = 3500
+      // Animations are 3× slower during recording, so record for 5s to capture them fully
+      const recordDuration = 5000
       const start = Date.now()
       while (Date.now() - start < recordDuration) {
         const frame = await h2c(shell, {
@@ -469,7 +490,7 @@ export function WrapClient({ data }: { data: WrapData }) {
           ignoreElements: el => el.classList.contains('export-hide'),
         })
         ctx.drawImage(frame, 0, 0, recordCanvas.width, recordCanvas.height)
-        await wait(50) // small gap between frames
+        // no artificial delay — capture as fast as possible
       }
 
       recorder.stop()
@@ -494,19 +515,20 @@ export function WrapClient({ data }: { data: WrapData }) {
   }, [sharing, slide])
 
   const rk = replayKey
+  const sa = sharing // slowAnim = true while recording
   const slides = [
-    <SlideIntro key={`intro-${rk}`} active={slide === 0} />,
-    <SlideGuests key={`guests-${rk}`} data={data} active={slide === 1} />,
-    <SlideDrinks key={`drinks-${rk}`} data={data} active={slide === 2} />,
-    <SlideTopCocktail key={`top-${rk}`} data={data} active={slide === 3} />,
-    <SlideBusiestNight key={`busiest-${rk}`} data={data} active={slide === 4} />,
-    <SlideTopDay key={`topday-${rk}`} data={data} active={slide === 5} />,
-    <SlideUniqueCocktails key={`unique-${rk}`} data={data} active={slide === 6} />,
-    <SlidePartySize key={`party-${rk}`} data={data} active={slide === 7} />,
-    <SlideCategory key={`category-${rk}`} data={data} active={slide === 8} />,
-    <SlideEvents key={`events-${rk}`} active={slide === 9} />,
-    <SlideBartenders key={`bartenders-${rk}`} active={slide === 10} />,
-    <SlideClosing key={`closing-${rk}`} active={slide === 11} />,
+    <SlideIntro key={`intro-${rk}`} active={slide === 0} slowAnim={sa && slide === 0} />,
+    <SlideGuests key={`guests-${rk}`} data={data} active={slide === 1} slowAnim={sa && slide === 1} />,
+    <SlideDrinks key={`drinks-${rk}`} data={data} active={slide === 2} slowAnim={sa && slide === 2} />,
+    <SlideTopCocktail key={`top-${rk}`} data={data} active={slide === 3} slowAnim={sa && slide === 3} />,
+    <SlideBusiestNight key={`busiest-${rk}`} data={data} active={slide === 4} slowAnim={sa && slide === 4} />,
+    <SlideTopDay key={`topday-${rk}`} data={data} active={slide === 5} slowAnim={sa && slide === 5} />,
+    <SlideUniqueCocktails key={`unique-${rk}`} data={data} active={slide === 6} slowAnim={sa && slide === 6} />,
+    <SlidePartySize key={`party-${rk}`} data={data} active={slide === 7} slowAnim={sa && slide === 7} />,
+    <SlideCategory key={`category-${rk}`} data={data} active={slide === 8} slowAnim={sa && slide === 8} />,
+    <SlideEvents key={`events-${rk}`} active={slide === 9} slowAnim={sa && slide === 9} />,
+    <SlideBartenders key={`bartenders-${rk}`} active={slide === 10} slowAnim={sa && slide === 10} />,
+    <SlideClosing key={`closing-${rk}`} active={slide === 11} slowAnim={sa && slide === 11} />,
   ]
 
   const next = useCallback(() => setSlide(s => Math.min(s + 1, slides.length - 1)), [slides.length])
