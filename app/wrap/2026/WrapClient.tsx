@@ -378,9 +378,9 @@ function SlideClosing({ active }: { active: boolean }) {
     }
   }, [active])
   return (
-    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/stained-glass.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      {/* Radial vignette — keep the stained glass window glowing through the centre */}
-      <div className="abs-overlay" style={{ background: 'radial-gradient(ellipse 72% 55% at 50% 40%, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.52) 60%, rgba(0,0,0,0.88) 100%)' }} />
+    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/stained-glass.jpg)', backgroundSize: 'cover', backgroundPosition: '50% 32%' }}>
+      {/* Radial vignette centred on the stained glass window */}
+      <div className="abs-overlay" style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 48%, rgba(0,0,0,0.0) 0%, rgba(0,0,0,0.48) 60%, rgba(0,0,0,0.88) 100%)' }} />
       {/* Bottom fade so text sits on dark ground */}
       <div className="abs-overlay" style={{ background: 'linear-gradient(to bottom, transparent 38%, rgba(0,0,0,0.82) 100%)' }} />
 
