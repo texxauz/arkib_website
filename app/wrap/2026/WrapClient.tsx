@@ -367,24 +367,52 @@ function SlideBartenders({ active }: { active: boolean }) {
 
 function SlideClosing({ active }: { active: boolean }) {
   const [show, setShow] = useState(false)
-  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const [showText, setShowText] = useState(false)
+  useEffect(() => {
+    if (active) {
+      setTimeout(() => setShow(true), 100)
+      setTimeout(() => setShowText(true), 500)
+    } else {
+      setShow(false)
+      setShowText(false)
+    }
+  }, [active])
   return (
-    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-interior.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.44)' }} />
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <GlassCard>
-          <div className="text-[#8B5CF6] text-sm font-semibold tracking-[0.3em] uppercase mb-4">Thank you</div>
-          <h1 className="text-4xl font-black text-white leading-tight text-center">
+    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/stained-glass.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      {/* Radial vignette — keep the stained glass window glowing through the centre */}
+      <div className="abs-overlay" style={{ background: 'radial-gradient(ellipse 72% 55% at 50% 40%, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.52) 60%, rgba(0,0,0,0.88) 100%)' }} />
+      {/* Bottom fade so text sits on dark ground */}
+      <div className="abs-overlay" style={{ background: 'linear-gradient(to bottom, transparent 38%, rgba(0,0,0,0.82) 100%)' }} />
+
+      <div className={`slide-content transition-all duration-1000 ${show ? 'opacity-100' : 'opacity-0'}`}
+        style={{ justifyContent: 'flex-end', paddingBottom: 52 }}>
+        <div className={`transition-all duration-700 ${showText ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
+          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', padding: '0 32px' }}>
+
+          {/* Gold rule echoing the stained glass colour */}
+          <div style={{ width: 48, height: 1, background: 'linear-gradient(to right, transparent, #C9A84C, transparent)', marginBottom: 18 }} />
+
+          <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.35em', textTransform: 'uppercase', color: '#C9A84C', marginBottom: 14 }}>
+            Thank you
+          </div>
+
+          <h1 style={{ fontSize: 34, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.2, textAlign: 'center', textShadow: '0 2px 20px rgba(0,0,0,0.9)', marginBottom: 4 }}>
             Here's to making
-            <span className="text-transparent bg-clip-text block" style={{ backgroundImage: 'linear-gradient(135deg, #8B5CF6, #EC4899)' }}>
-              2027 legendary.
-            </span>
           </h1>
-          <p className="text-[#C4C2CC] text-sm mt-6 text-center leading-relaxed">
-            To every guest, every staff member,<br />every late night and every last call —<br />Arkib is nothing without you.
+          <h1 style={{ fontSize: 34, fontWeight: 900, lineHeight: 1.2, textAlign: 'center', marginBottom: 20, background: 'linear-gradient(135deg, #C9A84C 0%, #F5D78A 50%, #C9A84C 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            2027 legendary.
+          </h1>
+
+          <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: 13, textAlign: 'center', lineHeight: 1.75, textShadow: '0 1px 10px rgba(0,0,0,1)', maxWidth: 270 }}>
+            To every guest, every late night,<br />and every last call —<br />Arkib is nothing without you.
           </p>
-          <div className="mt-6 text-[#5A5865] text-xs tracking-widest uppercase">arkibbar.com</div>
-        </GlassCard>
+
+          <div style={{ width: 48, height: 1, background: 'linear-gradient(to right, transparent, #C9A84C, transparent)', marginTop: 18, marginBottom: 14 }} />
+
+          <div style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.35em', textTransform: 'uppercase', color: 'rgba(201,168,76,0.55)' }}>
+            arkibbar.com
+          </div>
+        </div>
       </div>
     </div>
   )
