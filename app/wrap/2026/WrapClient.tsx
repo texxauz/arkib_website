@@ -453,6 +453,39 @@ export function WrapClient({ data }: { data: WrapData }) {
     const shell = shellRef.current
     const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
 
+    // Check if video recording is supported (not on iOS Safari)
+    const videoSupported = typeof MediaRecorder !== 'undefined' &&
+      typeof HTMLCanvasElement !== 'undefined' &&
+      typeof (document.createElement('canvas') as HTMLCanvasElement & { captureStream?: () => MediaStream }).captureStream === 'function'
+
+    if (!videoSupported) {
+      // iOS Safari fallback: share as PNG instead
+      try {
+        const h2c = (await import('html2canvas')).default
+        const sc = await h2c(shell, {
+          useCORS: true, allowTaint: true, scale: 3,
+          width: shell.offsetWidth, height: shell.offsetHeight,
+          backgroundColor: '#0D0D10',
+          ignoreElements: el => el.classList.contains('export-hide'),
+        })
+        await new Promise<void>(resolve => {
+          sc.toBlob(async blob => {
+            if (!blob) { resolve(); return }
+            const file = new File([blob], `arkib-2026-slide-${slide + 1}.png`, { type: 'image/png' })
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              try { await navigator.share({ files: [file], title: 'Arkib 2026 Wrapped' }) } catch { /* dismissed */ }
+            } else {
+              const url = URL.createObjectURL(blob)
+              const a = document.createElement('a'); a.href = url; a.download = file.name; a.click()
+              URL.revokeObjectURL(url)
+            }
+            resolve()
+          }, 'image/png')
+        })
+      } finally { setSharing(false) }
+      return
+    }
+
     try {
       const h2c = (await import('html2canvas')).default
 
