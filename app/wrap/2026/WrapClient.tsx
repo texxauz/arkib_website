@@ -327,6 +327,44 @@ function SlideEvents({ active }: { active: boolean }) {
   )
 }
 
+function SlideBartenders({ active }: { active: boolean }) {
+  const [show, setShow] = useState(false)
+  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  return (
+    <div className="slide-bg" style={{ background: '#0D0D10' }}>
+      {/* Split background — Li Wei left, Marcus right */}
+      <div style={{ position: 'absolute', inset: 0, display: 'flex' }}>
+        <div style={{ flex: 1, backgroundImage: 'url(/wrap/liwei.jpg)', backgroundSize: 'cover', backgroundPosition: 'center top' }}>
+          <div style={{ position: 'absolute', inset: 0, width: '50%', background: 'linear-gradient(to right, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.5) 100%)' }} />
+        </div>
+        <div style={{ flex: 1, backgroundImage: 'url(/wrap/marcus.jpg)', backgroundSize: 'cover', backgroundPosition: 'center top' }}>
+          <div style={{ position: 'absolute', inset: 0, left: '50%', background: 'linear-gradient(to left, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.5) 100%)' }} />
+        </div>
+      </div>
+      {/* Centre divider line */}
+      <div style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', width: 1, background: 'rgba(255,255,255,0.12)', transform: 'translateX(-50%)', zIndex: 2 }} />
+      {/* Top label */}
+      <div className={`transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}
+        style={{ position: 'absolute', top: 56, left: 0, right: 0, zIndex: 3, display: 'flex', justifyContent: 'center' }}>
+        <div style={{ background: 'rgba(8,6,14,0.72)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 40, padding: '8px 20px' }}>
+          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.25em', textTransform: 'uppercase', color: '#9896A4' }}>The hands behind every glass</span>
+        </div>
+      </div>
+      {/* Bottom name cards */}
+      <div className={`transition-all duration-700 delay-200 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
+        style={{ position: 'absolute', bottom: 60, left: 0, right: 0, zIndex: 3, display: 'flex', gap: 10, padding: '0 20px' }}>
+        {[{ name: 'Li Wei', role: 'Bartender' }, { name: 'Marcus', role: 'Bartender' }].map((p) => (
+          <div key={p.name} style={{ flex: 1, background: 'rgba(8,6,14,0.72)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: '14px 12px', textAlign: 'center' }}>
+            <div style={{ color: '#FFFFFF', fontWeight: 800, fontSize: 18 }}>{p.name}</div>
+            <div style={{ color: '#8B5CF6', fontSize: 11, fontWeight: 600, letterSpacing: '0.15em', textTransform: 'uppercase', marginTop: 3 }}>{p.role}</div>
+            <div style={{ color: '#5A5865', fontSize: 11, marginTop: 6 }}>Thank you.</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function SlideClosing({ active }: { active: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
@@ -366,7 +404,8 @@ export function WrapClient({ data }: { data: WrapData }) {
     <SlidePartySize key="party" data={data} active={slide === 7} />,
     <SlideCategory key="category" data={data} active={slide === 8} />,
     <SlideEvents key="events" active={slide === 9} />,
-    <SlideClosing key="closing" active={slide === 10} />,
+    <SlideBartenders key="bartenders" active={slide === 10} />,
+    <SlideClosing key="closing" active={slide === 11} />,
   ]
 
   const next = useCallback(() => setSlide(s => Math.min(s + 1, slides.length - 1)), [slides.length])
