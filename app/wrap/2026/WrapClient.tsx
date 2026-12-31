@@ -44,7 +44,11 @@ function SlideIntro({ active }: { active: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0D0D10 0%, #1a0a2e 50%, #0D0D10 100%)' }}>
+    <div className="slide-bg" style={{
+      backgroundImage: 'url(/wrap/tiger-coaster.png)',
+      backgroundSize: 'cover', backgroundPosition: 'center',
+    }}>
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg, rgba(13,13,16,0.75) 0%, rgba(26,10,46,0.82) 50%, rgba(13,13,16,0.75) 100%)' }} />
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {[...Array(20)].map((_, i) => (
           <div key={i} className="particle" style={{
@@ -79,7 +83,8 @@ function SlideGuests({ data, active }: { data: WrapData; active: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a1628 0%, #0D0D10 60%)' }}>
+    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-interior.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg, rgba(10,22,40,0.88) 0%, rgba(13,13,16,0.82) 100%)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <div className="eyebrow">This year</div>
         <div className="big-number" style={{ color: '#60A5FA' }}>{fmt(count)}</div>
@@ -98,7 +103,8 @@ function SlideDrinks({ data, active }: { data: WrapData; active: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #1a0a2e 0%, #0D0D10 60%)' }}>
+    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/brick-wall.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="absolute inset-0" style={{ background: 'rgba(10,5,20,0.82)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <div className="eyebrow">Poured with love</div>
         <div className="big-number" style={{ backgroundImage: 'linear-gradient(135deg, #8B5CF6, #EC4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
@@ -122,19 +128,20 @@ function SlideTopCocktail({ data, active }: { data: WrapData; active: boolean })
     ? Math.round((data.topCocktail.count / data.totalDrinks) * 100)
     : 0
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #1a1000 0%, #0D0D10 60%)' }}>
-      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="eyebrow">🏆 Cocktail of the year</div>
-        <div className="mt-6 text-5xl">🥇</div>
-        <h2 className="text-3xl font-black text-white mt-5 text-center leading-tight px-6">
+    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/fu-chuk-barley.png)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(to right, rgba(13,13,16,0.97) 55%, rgba(13,13,16,0.4) 100%)' }} />
+      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} style={{ alignItems: 'flex-start', paddingLeft: 32 }}>
+        <div className="eyebrow" style={{ textAlign: 'left' }}>🏆 Cocktail of the year</div>
+        <div className="mt-5 text-4xl">🥇</div>
+        <h2 className="text-3xl font-black text-white mt-4 leading-tight" style={{ maxWidth: 200, textAlign: 'left' }}>
           {data.topCocktail?.name ?? '—'}
         </h2>
-        <div className="mt-6 text-[#F59E0B] text-6xl font-black">{fmt(count)}</div>
-        <div className="text-[#9896A4] text-sm">times ordered</div>
-        <div className="mt-5 px-5 py-3 rounded-full text-sm font-medium" style={{ background: 'rgba(245,158,11,0.15)', color: '#F59E0B' }}>
-          {pct}% of all drinks this year
+        <div className="mt-5 text-[#F59E0B] text-6xl font-black">{fmt(count)}</div>
+        <div className="text-[#9896A4] text-sm" style={{ textAlign: 'left' }}>times ordered</div>
+        <div className="mt-4 px-4 py-2 rounded-full text-sm font-medium" style={{ background: 'rgba(245,158,11,0.15)', color: '#F59E0B', display: 'inline-block' }}>
+          {pct}% of all drinks
         </div>
-        <p className="text-[#5A5865] text-xs mt-6 text-center">The people have spoken.</p>
+        <p className="text-[#5A5865] text-xs mt-5" style={{ textAlign: 'left' }}>The people have spoken.</p>
       </div>
     </div>
   )
@@ -274,7 +281,8 @@ function SlideEvents({ active }: { active: boolean }) {
   ]
 
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #1a0a10 0%, #0D0D10 60%)' }}>
+    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/tiger-stool.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="absolute inset-0" style={{ background: 'rgba(10,5,15,0.86)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <div className="eyebrow">We showed up</div>
         <div className="mt-2 text-5xl">🎭</div>
@@ -308,7 +316,8 @@ function SlideClosing({ active }: { active: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0D0D10 0%, #1a0a2e 50%, #0D0D10 100%)' }}>
+    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-interior.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(160deg, rgba(13,13,16,0.92) 0%, rgba(26,10,46,0.90) 50%, rgba(13,13,16,0.92) 100%)' }} />
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {[...Array(30)].map((_, i) => (
           <div key={i} className="particle" style={{
