@@ -26,7 +26,8 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   const isAuthPage = request.nextUrl.pathname.startsWith('/login')
-  const isDashboardPage = !isAuthPage && request.nextUrl.pathname !== '/'
+  const isPublicPage = request.nextUrl.pathname === '/' || request.nextUrl.pathname.startsWith('/wrap')
+  const isDashboardPage = !isAuthPage && !isPublicPage
 
   if (!user && isDashboardPage) {
     const url = request.nextUrl.clone()
