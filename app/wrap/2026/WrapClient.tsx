@@ -5,17 +5,15 @@ import { useState, useEffect, useCallback } from 'react'
 interface WrapData {
   totalDrinks: number
   topCocktail: { name: string; count: number } | null
+  uniqueCocktails: number
   topCategory: string | null
   totalCovers: number
+  avgPartySize: number
   totalTransactions: number
   busiestDayLabel: string | null
   busiestDayTransactions: number
-  cashPct: number
-  cardPct: number
-  qrPct: number
-  topMethod: string
-  totalMembers: number
-  newMembersThisYear: number
+  topDayOfWeek: string | null
+  topDayOfWeekPct: number
 }
 
 function fmt(n: number) {
@@ -42,8 +40,6 @@ function useCountUp(target: number, active: boolean, duration = 1400) {
   return val
 }
 
-// Individual slide components
-
 function SlideIntro({ active }: { active: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
@@ -52,13 +48,13 @@ function SlideIntro({ active }: { active: boolean }) {
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {[...Array(20)].map((_, i) => (
           <div key={i} className="particle" style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            animationDelay: `${i * 0.3}s`,
-            animationDuration: `${3 + Math.random() * 4}s`,
-            width: `${2 + Math.random() * 3}px`,
-            height: `${2 + Math.random() * 3}px`,
-            opacity: 0.3 + Math.random() * 0.5,
+            left: `${(i * 37 + 11) % 100}%`,
+            top: `${(i * 53 + 7) % 100}%`,
+            animationDelay: `${(i * 0.3) % 3}s`,
+            animationDuration: `${3 + (i % 4)}s`,
+            width: `${2 + (i % 3)}px`,
+            height: `${2 + (i % 3)}px`,
+            opacity: 0.3 + (i % 5) * 0.1,
           }} />
         ))}
       </div>
@@ -91,11 +87,7 @@ function SlideGuests({ data, active }: { data: WrapData; active: boolean }) {
         <p className="text-[#9896A4] text-sm mt-6 max-w-xs text-center leading-relaxed">
           Every cover was someone's story.<br />Thanks for letting us be part of it.
         </p>
-        <div className="mt-10 flex gap-4">
-          {['🪑', '🪑', '🪑'].map((e, i) => (
-            <span key={i} className="text-3xl" style={{ animationDelay: `${i * 0.2}s`, animation: active ? 'bounce 1s ease infinite' : 'none' }}>{e}</span>
-          ))}
-        </div>
+        <div className="mt-10 text-4xl">🪑🪑🪑</div>
       </div>
     </div>
   )
@@ -169,66 +161,66 @@ function SlideBusiestNight({ data, active }: { data: WrapData; active: boolean }
   )
 }
 
-function SlideHowTheyPaid({ data, active }: { data: WrapData; active: boolean }) {
+function SlideTopDay({ data, active }: { data: WrapData; active: boolean }) {
   const [show, setShow] = useState(false)
-  const [barReady, setBarReady] = useState(false)
-  useEffect(() => {
-    if (active) {
-      setTimeout(() => setShow(true), 100)
-      setTimeout(() => setBarReady(true), 500)
-    } else { setShow(false); setBarReady(false) }
-  }, [active])
-  const methods = [
-    { label: 'Cash', pct: data.cashPct, color: '#10B981', emoji: '💵' },
-    { label: 'Card', pct: data.cardPct, color: '#3B82F6', emoji: '💳' },
-    { label: 'QR', pct: data.qrPct, color: '#8B5CF6', emoji: '📱' },
-  ].sort((a, b) => b.pct - a.pct)
+  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const dayEmoji: Record<string, string> = {
+    Monday: '😤', Tuesday: '🌮', Wednesday: '🐪', Thursday: '⚡',
+    Friday: '🔥', Saturday: '🎉', Sunday: '😎',
+  }
+  const emoji = data.topDayOfWeek ? (dayEmoji[data.topDayOfWeek] ?? '📅') : '📅'
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a0a1a 0%, #0D0D10 60%)' }}>
+    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #100a1a 0%, #0D0D10 60%)' }}>
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="eyebrow">How the tab got settled</div>
-        <div className="mt-6 text-5xl">{methods[0].emoji}</div>
-        <div className="mt-4 text-white text-2xl font-bold text-center px-4">
-          {methods[0].pct}% of guests paid by <span style={{ color: methods[0].color }}>{methods[0].label}</span>
+        <div className="eyebrow">Your busiest day of the week</div>
+        <div className="mt-6 text-7xl">{emoji}</div>
+        <div className="mt-6 text-transparent bg-clip-text text-5xl font-black" style={{ backgroundImage: 'linear-gradient(135deg, #A78BFA, #EC4899)' }}>
+          {data.topDayOfWeek ?? '—'}
         </div>
-        <div className="mt-8 w-full max-w-xs space-y-4">
-          {methods.map(m => (
-            <div key={m.label} className="w-full">
-              <div className="flex justify-between text-xs text-[#9896A4] mb-1.5">
-                <span>{m.emoji} {m.label}</span>
-                <span style={{ color: m.color }}>{m.pct}%</span>
-              </div>
-              <div className="h-2 rounded-full bg-[#1A1A1E] overflow-hidden">
-                <div
-                  className="h-full rounded-full transition-all duration-1000 ease-out"
-                  style={{ width: barReady ? `${m.pct}%` : '0%', background: m.color }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+        <p className="text-[#9896A4] text-sm mt-3 text-center">accounted for</p>
+        <div className="text-white text-4xl font-black mt-1">{data.topDayOfWeekPct}%</div>
+        <p className="text-[#9896A4] text-sm text-center">of all tables this year</p>
+        <p className="text-[#5A5865] text-xs mt-8 text-center">If you work {data.topDayOfWeek}s, we see you.</p>
       </div>
     </div>
   )
 }
 
-function SlideMembers({ data, active }: { data: WrapData; active: boolean }) {
-  const total = useCountUp(data.totalMembers, active)
-  const newOnes = useCountUp(data.newMembersThisYear, active)
+function SlideUniqueCocktails({ data, active }: { data: WrapData; active: boolean }) {
+  const count = useCountUp(data.uniqueCocktails, active)
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #1a001a 0%, #0D0D10 60%)' }}>
+    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a1010 0%, #0D0D10 60%)' }}>
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <div className="eyebrow">Our regulars</div>
-        <div className="mt-6 text-5xl">🃏</div>
-        <div className="mt-5 big-number" style={{ color: '#EC4899' }}>{fmt(total)}</div>
-        <div className="big-label">members in<br />the family</div>
-        <div className="mt-6 px-5 py-3 rounded-full text-sm font-medium flex items-center gap-2" style={{ background: 'rgba(236,72,153,0.15)', color: '#EC4899' }}>
-          <span>✨</span>
-          <span>{fmt(newOnes)} new members joined this year</span>
+        <div className="eyebrow">Our menu in numbers</div>
+        <div className="mt-6 text-6xl">📋</div>
+        <div className="mt-5 text-[#34D399] text-7xl font-black">{fmt(count)}</div>
+        <div className="big-label">unique drinks<br />made this year</div>
+        <p className="text-[#9896A4] text-sm mt-6 text-center leading-relaxed max-w-xs">
+          From classics to house specials,<br />no two nights tasted the same.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+function SlidePartySize({ data, active }: { data: WrapData; active: boolean }) {
+  const [show, setShow] = useState(false)
+  useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
+  const size = data.avgPartySize
+  const vibe = size >= 6 ? 'Big groups, big energy.' : size >= 4 ? 'Your crowd loves a good table.' : size >= 3 ? 'The sweet spot for good conversation.' : 'Intimate and intentional.'
+  return (
+    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a0a1a 0%, #0D0D10 60%)' }}>
+      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className="eyebrow">Average party size</div>
+        <div className="mt-6 text-5xl">👥</div>
+        <div className="mt-5 text-[#F59E0B] text-8xl font-black">{size}</div>
+        <div className="big-label">guests per table</div>
+        <div className="mt-6 px-5 py-3 rounded-2xl text-sm text-center" style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.2)', color: '#F59E0B' }}>
+          {vibe}
         </div>
-        <p className="text-[#5A5865] text-xs mt-6 text-center">The ones who keep coming back.</p>
+        <p className="text-[#5A5865] text-xs mt-6 text-center">Every size of crew is welcome here.</p>
       </div>
     </div>
   )
@@ -238,14 +230,8 @@ function SlideCategory({ data, active }: { data: WrapData; active: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   const catEmoji: Record<string, string> = {
-    'House Cocktails': '🍹',
-    'Classic Cocktails': '🥂',
-    'Beer': '🍺',
-    'Wine': '🍷',
-    'Whisky': '🥃',
-    'Food': '🍽️',
-    'Mocktails': '🧃',
-    'Others': '✨',
+    'House Cocktails': '🍹', 'Classic Cocktails': '🥂', 'Beer': '🍺',
+    'Wine': '🍷', 'Whisky': '🥃', 'Food': '🍽️', 'Mocktails': '🧃', 'Others': '✨',
   }
   const emoji = data.topCategory ? (catEmoji[data.topCategory] ?? '🍸') : '🍸'
   return (
@@ -257,9 +243,7 @@ function SlideCategory({ data, active }: { data: WrapData; active: boolean }) {
           {data.topCategory ?? '—'}
         </div>
         <p className="text-[#9896A4] text-sm mt-3 text-center">were the most ordered<br />category this year</p>
-        <div className="mt-10 text-[#5A5865] text-xs text-center">
-          Arkib guests know what they want.
-        </div>
+        <div className="mt-8 text-[#5A5865] text-xs text-center">Arkib guests know what they want.</div>
       </div>
     </div>
   )
@@ -273,13 +257,13 @@ function SlideClosing({ active }: { active: boolean }) {
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {[...Array(30)].map((_, i) => (
           <div key={i} className="particle" style={{
-            left: `${Math.random() * 100}%`,
-            top: `${Math.random() * 100}%`,
-            animationDelay: `${i * 0.2}s`,
-            animationDuration: `${2 + Math.random() * 3}s`,
-            width: `${1 + Math.random() * 3}px`,
-            height: `${1 + Math.random() * 3}px`,
-            opacity: 0.4 + Math.random() * 0.5,
+            left: `${(i * 41 + 13) % 100}%`,
+            top: `${(i * 59 + 17) % 100}%`,
+            animationDelay: `${(i * 0.2) % 3}s`,
+            animationDuration: `${2 + (i % 3)}s`,
+            width: `${1 + (i % 3)}px`,
+            height: `${1 + (i % 3)}px`,
+            opacity: 0.4 + (i % 5) * 0.1,
             background: i % 3 === 0 ? '#EC4899' : i % 3 === 1 ? '#8B5CF6' : '#F59E0B',
           }} />
         ))}
@@ -311,10 +295,11 @@ export function WrapClient({ data }: { data: WrapData }) {
     <SlideDrinks key="drinks" data={data} active={slide === 2} />,
     <SlideTopCocktail key="top" data={data} active={slide === 3} />,
     <SlideBusiestNight key="busiest" data={data} active={slide === 4} />,
-    <SlideCategory key="category" data={data} active={slide === 5} />,
-    <SlideHowTheyPaid key="payment" data={data} active={slide === 6} />,
-    <SlideMembers key="members" data={data} active={slide === 7} />,
-    <SlideClosing key="closing" active={slide === 8} />,
+    <SlideTopDay key="topday" data={data} active={slide === 5} />,
+    <SlideUniqueCocktails key="unique" data={data} active={slide === 6} />,
+    <SlidePartySize key="party" data={data} active={slide === 7} />,
+    <SlideCategory key="category" data={data} active={slide === 8} />,
+    <SlideClosing key="closing" active={slide === 9} />,
   ]
 
   const next = useCallback(() => setSlide(s => Math.min(s + 1, slides.length - 1)), [slides.length])
@@ -397,14 +382,9 @@ export function WrapClient({ data }: { data: WrapData }) {
           0%, 100% { opacity: 0; transform: scale(0.5); }
           50% { opacity: 1; transform: scale(1); }
         }
-        @keyframes bounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-8px); }
-        }
       `}</style>
 
       <div className="wrap-shell" onClick={handleClick}>
-        {/* Progress bar */}
         <div className="progress-bar">
           {slides.map((_, i) => (
             <div key={i} className="progress-segment">
@@ -413,7 +393,6 @@ export function WrapClient({ data }: { data: WrapData }) {
           ))}
         </div>
 
-        {/* Slides */}
         {slides.map((s, i) => (
           <div key={i} style={{
             position: 'absolute', inset: 0,
@@ -426,7 +405,6 @@ export function WrapClient({ data }: { data: WrapData }) {
           </div>
         ))}
 
-        {/* Dot nav */}
         <div style={{ position: 'absolute', bottom: 28, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 6, zIndex: 10 }}>
           {slides.map((_, i) => (
             <div key={i} onClick={e => { e.stopPropagation(); setSlide(i) }} style={{
