@@ -421,43 +421,104 @@ function SlideClosing({ active }: { active: boolean }) {
 export function WrapClient({ data }: { data: WrapData }) {
   const [slide, setSlide] = useState(0)
   const shellRef = useRef<HTMLDivElement>(null)
-  const [saving, setSaving] = useState(false)
+  const [exporting, setExporting] = useState(false)
+  const [exportProgress, setExportProgress] = useState(0) // 0–100
+  const TOTAL_SLIDES = 12
 
-  const saveSlide = useCallback(async (e: React.MouseEvent) => {
+  const exportVideo = useCallback(async (e: React.MouseEvent) => {
     e.stopPropagation()
-    if (saving || !shellRef.current) return
-    setSaving(true)
-    try {
-      const h2c = (await import('html2canvas')).default
-      const canvas = await h2c(shellRef.current, {
-        useCORS: true,
-        allowTaint: true,
-        scale: 2,
-        width: shellRef.current.offsetWidth,
-        height: shellRef.current.offsetHeight,
-        backgroundColor: null,
-      })
-      canvas.toBlob(async (blob) => {
-        if (!blob) return
-        const file = new File([blob], `arkib-2026-wrapped-${slide + 1}.png`, { type: 'image/png' })
-        // Use Web Share API on mobile (shows Instagram in share sheet on iPhone)
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: 'Arkib 2026 Wrapped' })
-        } else {
-          // Fallback: direct download
-          const url = URL.createObjectURL(blob)
-          const a = document.createElement('a')
-          a.href = url
-          a.download = file.name
-          a.click()
-          URL.revokeObjectURL(url)
-        }
-        setSaving(false)
-      }, 'image/png')
-    } catch {
-      setSaving(false)
+    if (exporting || !shellRef.current) return
+    setExporting(true)
+    setExportProgress(0)
+
+    const shell = shellRef.current
+    const h2c = (await import('html2canvas')).default
+    const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms))
+
+    // Recording canvas (2× for sharpness)
+    const canvas = document.createElement('canvas')
+    const dpr = 2
+    canvas.width = shell.offsetWidth * dpr
+    canvas.height = shell.offsetHeight * dpr
+    const ctx = canvas.getContext('2d')!
+
+    // Pick best supported mime type
+    const mimeType = (MediaRecorder.isTypeSupported('video/mp4;codecs=avc1'))
+      ? 'video/mp4;codecs=avc1'
+      : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9'))
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm'
+
+    const stream = canvas.captureStream(30)
+    const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 10_000_000 })
+    const chunks: Blob[] = []
+    recorder.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data) }
+    recorder.start(100)
+
+    // Draw img repeatedly for `duration` ms
+    const holdFrame = async (img: HTMLImageElement, duration: number) => {
+      const end = Date.now() + duration
+      while (Date.now() < end) {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        await new Promise<void>(r => { requestAnimationFrame(() => r()) })
+      }
     }
-  }, [saving, slide])
+
+    // Fade to black over `duration` ms
+    const fadeOut = async (img: HTMLImageElement, duration = 220) => {
+      const steps = 12
+      for (let i = 0; i <= steps; i++) {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        ctx.fillStyle = `rgba(0,0,0,${(i / steps).toFixed(2)})`
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        await new Promise<void>(r => { requestAnimationFrame(() => r()) })
+        await wait(duration / steps)
+      }
+    }
+
+    for (let i = 0; i < TOTAL_SLIDES; i++) {
+      setSlide(i)
+      setExportProgress(Math.round((i / TOTAL_SLIDES) * 90))
+      await wait(900) // let slide animations settle
+
+      const sc = await h2c(shell, {
+        useCORS: true, allowTaint: true, scale: dpr,
+        width: shell.offsetWidth, height: shell.offsetHeight,
+        backgroundColor: '#0D0D10',
+        ignoreElements: (el) => el.classList.contains('export-hide'),
+      })
+
+      const img = new Image()
+      img.src = sc.toDataURL('image/jpeg', 0.92)
+      await new Promise<void>(r => { img.onload = () => r() })
+
+      await holdFrame(img, 2200)
+      if (i < TOTAL_SLIDES - 1) await fadeOut(img)
+    }
+
+    recorder.stop()
+    await new Promise<void>(r => { recorder.onstop = () => r() })
+    setExportProgress(95)
+
+    const ext = mimeType.startsWith('video/mp4') ? 'mp4' : 'webm'
+    const blob = new Blob(chunks, { type: mimeType })
+    const file = new File([blob], `arkib-2026-wrapped.${ext}`, { type: mimeType })
+
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Arkib 2026 Wrapped' })
+      } else {
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url; a.download = file.name; a.click()
+        URL.revokeObjectURL(url)
+      }
+    } catch { /* user cancelled share */ }
+
+    setExportProgress(100)
+    setSlide(0)
+    setTimeout(() => { setExporting(false); setExportProgress(0) }, 600)
+  }, [exporting])
 
   const slides = [
     <SlideIntro key="intro" active={slide === 0} />,
@@ -522,7 +583,7 @@ export function WrapClient({ data }: { data: WrapData }) {
       `}</style>
 
       <div className="wrap-shell" ref={shellRef} onClick={handleClick}>
-        <div className="progress-bar">
+        <div className={`progress-bar export-hide`}>
           {slides.map((_, i) => (
             <div key={i} className="progress-segment">
               <div className="progress-fill" style={{ width: i < slide ? '100%' : i === slide ? '60%' : '0%' }} />
@@ -542,29 +603,62 @@ export function WrapClient({ data }: { data: WrapData }) {
           </div>
         ))}
 
-        {/* Save / Share button */}
-        <button
-          onClick={saveSlide}
-          style={{
-            position: 'absolute', top: 14, right: 16, zIndex: 20,
-            background: 'rgba(8,6,14,0.65)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
-            border: '1px solid rgba(255,255,255,0.12)', borderRadius: 40,
-            padding: '7px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
-            color: saving ? '#5A5865' : '#FFFFFF', fontSize: 11, fontWeight: 600, letterSpacing: '0.08em',
-            transition: 'opacity 0.2s',
-          }}
-        >
-          {saving ? (
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ animation: 'spin 1s linear infinite' }}><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-          ) : (
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-          )}
-          {saving ? 'Saving…' : 'Share'}
-        </button>
+        {/* Export video button — hidden during export so it doesn't appear in the recording */}
+        {!exporting && (
+          <button
+            className="export-hide"
+            onClick={exportVideo}
+            style={{
+              position: 'absolute', top: 14, right: 16, zIndex: 20,
+              background: 'rgba(8,6,14,0.65)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+              border: '1px solid rgba(255,255,255,0.12)', borderRadius: 40,
+              padding: '7px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6,
+              color: '#FFFFFF', fontSize: 11, fontWeight: 600, letterSpacing: '0.08em',
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+            Export Video
+          </button>
+        )}
 
-        <style>{`@keyframes spin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }`}</style>
+        {/* Full-screen export progress overlay */}
+        {exporting && (
+          <div className="export-hide" style={{
+            position: 'absolute', inset: 0, zIndex: 30,
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+            background: 'rgba(0,0,0,0.0)', pointerEvents: 'none',
+          }}>
+            {/* Pill at top */}
+            <div style={{
+              position: 'absolute', bottom: 100,
+              background: 'rgba(8,6,14,0.82)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
+              border: '1px solid rgba(255,255,255,0.1)', borderRadius: 40,
+              padding: '12px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, width: 220,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" strokeWidth="2.5" style={{ animation: 'spin 1.2s linear infinite', flexShrink: 0 }}>
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+                <span style={{ color: '#FFFFFF', fontSize: 12, fontWeight: 600 }}>
+                  {exportProgress < 95 ? `Recording slide ${Math.ceil((exportProgress / 90) * 12)} of 12…` : 'Finishing up…'}
+                </span>
+              </div>
+              {/* Progress bar */}
+              <div style={{ width: '100%', height: 3, background: 'rgba(255,255,255,0.1)', borderRadius: 2, overflow: 'hidden' }}>
+                <div style={{ height: '100%', background: 'linear-gradient(to right, #8B5CF6, #EC4899)', borderRadius: 2, width: `${exportProgress}%`, transition: 'width 0.4s ease' }} />
+              </div>
+              <span style={{ color: '#5A5865', fontSize: 10 }}>Keep this screen open</span>
+            </div>
+          </div>
+        )}
 
-        <div style={{ position: 'absolute', bottom: 28, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 6, zIndex: 10 }}>
+        <style>{`
+          @keyframes spin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
+        `}</style>
+
+        <div className="export-hide" style={{ position: 'absolute', bottom: 28, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 6, zIndex: 10 }}>
           {slides.map((_, i) => (
             <div key={i} onClick={e => { e.stopPropagation(); setSlide(i) }} style={{
               width: i === slide ? 20 : 6, height: 6, borderRadius: 3,
