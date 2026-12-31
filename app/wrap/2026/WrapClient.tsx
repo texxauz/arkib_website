@@ -173,7 +173,8 @@ function SlideBusiestNight({ data, active }: { data: WrapData; active: boolean }
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a1a0a 0%, #0D0D10 60%)' }}>
+    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bartenders.png)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow">Wildest night</div>
@@ -194,7 +195,8 @@ function SlideTopDay({ data, active }: { data: WrapData; active: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #100a1a 0%, #0D0D10 60%)' }}>
+    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-tools.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow">Your busiest day of the week</div>
@@ -216,7 +218,8 @@ function SlideUniqueCocktails({ data, active }: { data: WrapData; active: boolea
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a1010 0%, #0D0D10 60%)' }}>
+    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bar-tools.jpg)', backgroundSize: 'cover', backgroundPosition: 'center bottom' }}>
+      <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow">Our menu in numbers</div>
@@ -256,7 +259,8 @@ function SlideCategory({ data, active }: { data: WrapData; active: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
   return (
-    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #0a1010 0%, #0D0D10 60%)' }}>
+    <div className="slide-bg" style={{ backgroundImage: 'url(/wrap/bartenders.png)', backgroundSize: 'cover', backgroundPosition: 'center top' }}>
+      <div className="abs-overlay" style={{ background: 'rgba(0,0,0,0.42)' }} />
       <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <GlassCard>
           <div className="eyebrow">Your crowd's flavour</div>
