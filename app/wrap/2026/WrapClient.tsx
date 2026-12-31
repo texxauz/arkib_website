@@ -249,6 +249,61 @@ function SlideCategory({ data, active }: { data: WrapData; active: boolean }) {
   )
 }
 
+function SlideEvents({ active }: { active: boolean }) {
+  const [show, setShow] = useState(false)
+  const [revealed, setRevealed] = useState(0)
+  useEffect(() => {
+    if (active) {
+      setTimeout(() => setShow(true), 100)
+      const timers = [1, 2, 3, 4, 5].map((n) =>
+        setTimeout(() => setRevealed(n), 300 + n * 220)
+      )
+      return () => timers.forEach(clearTimeout)
+    } else {
+      setShow(false)
+      setRevealed(0)
+    }
+  }, [active])
+
+  const events = [
+    { name: 'Private Table Cocktail Pairing', emoji: '🍽️' },
+    { name: 'Southside Parlour Guest Shift', emoji: '🎪' },
+    { name: "Coley's Guest Shift", emoji: '🤝' },
+    { name: 'Modern Peranakan Day Drinking', emoji: '🌺' },
+    { name: 'Day Drinking with Arkib', emoji: '☀️' },
+  ]
+
+  return (
+    <div className="slide-bg" style={{ background: 'linear-gradient(160deg, #1a0a10 0%, #0D0D10 60%)' }}>
+      <div className={`slide-content transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className="eyebrow">We showed up</div>
+        <div className="mt-2 text-5xl">🎭</div>
+        <div className="mt-3 text-white text-2xl font-black">5 events.<br />One unforgettable year.</div>
+        <div className="mt-6 w-full max-w-xs space-y-2.5">
+          {events.map((e, i) => (
+            <div
+              key={i}
+              style={{
+                transition: 'opacity 0.4s ease, transform 0.4s ease',
+                opacity: revealed > i ? 1 : 0,
+                transform: revealed > i ? 'translateX(0)' : 'translateX(-16px)',
+                background: 'rgba(236,72,153,0.08)',
+                border: '1px solid rgba(236,72,153,0.15)',
+                display: 'flex', alignItems: 'center', gap: '12px',
+                padding: '10px 16px', borderRadius: '12px',
+              }}
+            >
+              <span className="text-xl flex-shrink-0">{e.emoji}</span>
+              <span className="text-[#F0EEF6] text-sm font-medium leading-tight">{e.name}</span>
+            </div>
+          ))}
+        </div>
+        <p className="text-[#5A5865] text-xs mt-6 text-center">The bar came alive beyond the bar.</p>
+      </div>
+    </div>
+  )
+}
+
 function SlideClosing({ active }: { active: boolean }) {
   const [show, setShow] = useState(false)
   useEffect(() => { if (active) { setTimeout(() => setShow(true), 100) } else { setShow(false) } }, [active])
@@ -299,7 +354,8 @@ export function WrapClient({ data }: { data: WrapData }) {
     <SlideUniqueCocktails key="unique" data={data} active={slide === 6} />,
     <SlidePartySize key="party" data={data} active={slide === 7} />,
     <SlideCategory key="category" data={data} active={slide === 8} />,
-    <SlideClosing key="closing" active={slide === 9} />,
+    <SlideEvents key="events" active={slide === 9} />,
+    <SlideClosing key="closing" active={slide === 10} />,
   ]
 
   const next = useCallback(() => setSlide(s => Math.min(s + 1, slides.length - 1)), [slides.length])
