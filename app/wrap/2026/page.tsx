@@ -1,7 +1,19 @@
 export const revalidate = 3600
 
+import type { Metadata } from 'next'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { WrapClient } from './WrapClient'
+
+export const metadata: Metadata = {
+  title: 'Arkib 2026 Wrapped',
+  other: {
+    // Makes Safari hide its UI when launched from home screen
+    'apple-mobile-web-app-capable': 'yes',
+    'apple-mobile-web-app-status-bar-style': 'black-translucent',
+    'apple-mobile-web-app-title': 'Arkib Wrapped',
+    'mobile-web-app-capable': 'yes',
+  },
+}
 
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 

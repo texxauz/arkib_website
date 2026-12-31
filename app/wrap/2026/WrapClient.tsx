@@ -442,8 +442,15 @@ export function WrapClient({ data }: { data: WrapData }) {
   const [slide, setSlide] = useState(0)
   const shellRef = useRef<HTMLDivElement>(null)
   const [sharing, setSharing] = useState(false)
-  // Incrementing this key causes slide components to remount → animations replay from scratch
   const [replayKey, setReplayKey] = useState(0)
+  // Show "Add to Home Screen" hint when in Safari but NOT already running as standalone PWA
+  const [showA2HS, setShowA2HS] = useState(false)
+  useEffect(() => {
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+    const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent)
+    if (!isStandalone && isSafari) setShowA2HS(true)
+  }, [])
 
   const saveSlideAsVideo = useCallback(async (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -586,7 +593,7 @@ export function WrapClient({ data }: { data: WrapData }) {
     <>
       <style>{`
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background: #0D0D10; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        body { background: #0D0D10; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; gap: 16px; }
         .wrap-shell {
           position: relative; width: 390px; height: 844px; max-height: 100vh;
           overflow: hidden; border-radius: 32px; cursor: pointer; user-select: none;
@@ -610,6 +617,29 @@ export function WrapClient({ data }: { data: WrapData }) {
         .progress-segment { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.2); overflow: hidden; }
         .progress-fill { height: 100%; border-radius: 2px; background: white; transition: width 0.3s ease; }
       `}</style>
+
+      {/* Add to Home Screen hint — only shows in Safari, hidden once running as PWA */}
+      {showA2HS && (
+        <div style={{
+          background: 'rgba(18,16,28,0.92)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
+          border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16,
+          padding: '14px 18px', maxWidth: 360, width: '90vw',
+          display: 'flex', alignItems: 'flex-start', gap: 12,
+        }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" strokeWidth="2" style={{ flexShrink: 0, marginTop: 1 }}>
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+          <div>
+            <p style={{ color: '#F0EEF6', fontSize: 13, fontWeight: 600, lineHeight: 1.4 }}>
+              For best screen recording
+            </p>
+            <p style={{ color: '#9896A4', fontSize: 12, marginTop: 3, lineHeight: 1.5 }}>
+              Tap <span style={{ color: '#F0EEF6' }}>Share</span> then <span style={{ color: '#F0EEF6' }}>"Add to Home Screen"</span> — opens fullscreen with no Safari UI
+            </p>
+          </div>
+          <button onClick={() => setShowA2HS(false)} style={{ background: 'none', border: 'none', color: '#5A5865', cursor: 'pointer', padding: 0, flexShrink: 0, fontSize: 18, lineHeight: 1 }}>×</button>
+        </div>
+      )}
 
       <div className="wrap-shell" ref={shellRef} onClick={handleClick}>
         <div className={`progress-bar export-hide`}>
