@@ -18,14 +18,14 @@ type PosShift = {
 }
 
 type ShiftOrders = {
-  count: number; revenue: number; subtotal: number; discount: number
+  count: number; revenue: number; subtotal: number; discount: number; serviceCharge: number
   covers: number; payment_breakdown: Record<string, number>
   drinksSold: number; voidValue: number; voidCount: number
 }
 
 type NightReport = {
   date: string; staff: string; partTimeStaff: string
-  salesBeforeDiscount: number; salesAfterDiscount: number
+  salesBeforeDiscount: number; salesAfterDiscount: number; serviceCharge: number
   cash: number; mastercard: number; visa: number; debit: number; qr: number
   drinksSold: number; guestsTables: number; guestsPax: number
   notableGuests: string; incidentReport: string; breakage: string
@@ -136,7 +136,7 @@ export function ShiftClient({ openShift, shiftHistory, shiftOrders, userId, user
   const [reportSaved, setReportSaved] = useState(false)
   const [nightReport, setNightReport] = useState<NightReport>({
     date: '', staff: '', partTimeStaff: '',
-    salesBeforeDiscount: 0, salesAfterDiscount: 0,
+    salesBeforeDiscount: 0, salesAfterDiscount: 0, serviceCharge: 0,
     cash: 0, mastercard: 0, visa: 0, debit: 0, qr: 0,
     drinksSold: 0, guestsTables: 0, guestsPax: 0,
     notableGuests: '', incidentReport: '', breakage: '',
@@ -153,6 +153,7 @@ export function ShiftClient({ openShift, shiftHistory, shiftOrders, userId, user
       partTimeStaff: '',
       salesBeforeDiscount: shiftOrders?.subtotal ?? 0,
       salesAfterDiscount: shiftOrders?.revenue ?? 0,
+      serviceCharge: shiftOrders?.serviceCharge ?? 0,
       cash: pb.cash ?? 0,
       mastercard: pb.mastercard ?? 0,
       visa: pb.visa ?? 0,
@@ -181,8 +182,9 @@ export function ShiftClient({ openShift, shiftHistory, shiftOrders, userId, user
       ``,
       `── SALES ──────────────────`,
       `Sales (before discount) : ${fmt(r.salesBeforeDiscount)}`,
+      `Discount                : -${fmt(r.discount)}`,
+      ...(r.serviceCharge > 0 ? [`Service Charge (10%)    : ${fmt(r.serviceCharge)}`] : []),
       `Sales (after discount)  : ${fmt(r.salesAfterDiscount)}`,
-      `Discount                : ${fmt(r.discount)}`,
       ``,
       `── PAYMENTS ───────────────`,
       `Cash            : ${fmt(r.cash)}`,
@@ -736,6 +738,8 @@ export function ShiftClient({ openShift, shiftHistory, shiftOrders, userId, user
                   { label: 'Date', value: nightReport.date },
                   { label: 'Staff (Opened By)', value: nightReport.staff },
                   { label: 'Sales (before discount)', value: `RM ${nightReport.salesBeforeDiscount.toLocaleString('en-MY', { minimumFractionDigits: 2 })}` },
+                  { label: 'Discount', value: `-RM ${nightReport.discount.toLocaleString('en-MY', { minimumFractionDigits: 2 })}` },
+                  ...(nightReport.serviceCharge > 0 ? [{ label: 'Service Charge (10%)', value: `RM ${nightReport.serviceCharge.toLocaleString('en-MY', { minimumFractionDigits: 2 })}` }] : []),
                   { label: 'Sales (after discount)', value: `RM ${nightReport.salesAfterDiscount.toLocaleString('en-MY', { minimumFractionDigits: 2 })}` },
                   { label: 'Cash', value: `RM ${nightReport.cash.toLocaleString('en-MY', { minimumFractionDigits: 2 })}` },
                   { label: 'Card (Mastercard)', value: `RM ${nightReport.mastercard.toLocaleString('en-MY', { minimumFractionDigits: 2 })}` },
@@ -745,7 +749,6 @@ export function ShiftClient({ openShift, shiftHistory, shiftOrders, userId, user
                   { label: 'Drinks Sold', value: nightReport.drinksSold.toString() },
                   { label: 'Guests (tables)', value: nightReport.guestsTables.toString() },
                   { label: 'Guests (pax)', value: nightReport.guestsPax.toString() },
-                  { label: 'Discount', value: `RM ${nightReport.discount.toLocaleString('en-MY', { minimumFractionDigits: 2 })}` },
                   { label: 'Void', value: `${nightReport.voidCount} items / RM ${nightReport.voidValue.toLocaleString('en-MY', { minimumFractionDigits: 2 })}` },
                 ].map(({ label, value }) => (
                   <div key={label} className="bg-[#0E0E11] border border-[#2A2A30] rounded-lg px-3 py-2.5">
@@ -829,6 +832,8 @@ export function ShiftClient({ openShift, shiftHistory, shiftOrders, userId, user
                 ['Staff', viewReportData.staff],
                 ['Part Time Staff', viewReportData.partTimeStaff || '—'],
                 ['Sales (before discount)', `RM ${viewReportData.salesBeforeDiscount.toLocaleString('en-MY', { minimumFractionDigits: 2 })}`],
+                ['Discount', `-RM ${viewReportData.discount.toLocaleString('en-MY', { minimumFractionDigits: 2 })}`],
+                ...(viewReportData.serviceCharge > 0 ? [['Service Charge (10%)', `RM ${viewReportData.serviceCharge.toLocaleString('en-MY', { minimumFractionDigits: 2 })}`] as [string, string]] : []),
                 ['Sales (after discount)', `RM ${viewReportData.salesAfterDiscount.toLocaleString('en-MY', { minimumFractionDigits: 2 })}`],
                 ['Cash', `RM ${viewReportData.cash.toLocaleString('en-MY', { minimumFractionDigits: 2 })}`],
                 ['Card (Mastercard)', `RM ${viewReportData.mastercard.toLocaleString('en-MY', { minimumFractionDigits: 2 })}`],
@@ -838,7 +843,6 @@ export function ShiftClient({ openShift, shiftHistory, shiftOrders, userId, user
                 ['Drinks Sold', viewReportData.drinksSold.toString()],
                 ['Guests (tables)', viewReportData.guestsTables.toString()],
                 ['Guests (pax)', viewReportData.guestsPax.toString()],
-                ['Discount', `RM ${viewReportData.discount.toLocaleString('en-MY', { minimumFractionDigits: 2 })}`],
                 ['Void', `${viewReportData.voidCount} items / RM ${viewReportData.voidValue.toLocaleString('en-MY', { minimumFractionDigits: 2 })}`],
                 ['Notable Guests', viewReportData.notableGuests || '—'],
                 ['Incident Report', viewReportData.incidentReport || '—'],

@@ -48,7 +48,7 @@ export default async function ShiftsPage() {
 
   // If there's an open shift, get its orders summary
   let shiftOrders: {
-    count: number; revenue: number; subtotal: number; discount: number
+    count: number; revenue: number; subtotal: number; discount: number; serviceCharge: number
     covers: number; payment_breakdown: Record<string,number>
     drinksSold: number; voidValue: number; voidCount: number
   } | null = null
@@ -56,10 +56,10 @@ export default async function ShiftsPage() {
     // Fetch orders linked to this shift OR closed after the shift opened with no shift assigned
     const [{ data: shiftOrders1 }, { data: shiftOrders2 }] = await Promise.all([
       supabase.from('pos_orders')
-        .select('id, total, subtotal, discount_amount, covers, status')
+        .select('id, total, subtotal, discount_amount, service_charge, covers, status')
         .eq('shift_id', openShift.id).eq('status', 'closed'),
       supabase.from('pos_orders')
-        .select('id, total, subtotal, discount_amount, covers, status')
+        .select('id, total, subtotal, discount_amount, service_charge, covers, status')
         .is('shift_id', null).eq('status', 'closed')
         .gte('closed_at', openShift.opened_at),
     ])
@@ -84,6 +84,7 @@ export default async function ShiftsPage() {
       revenue: orders.reduce((s, o) => s + (o.total ?? 0), 0),
       subtotal: orders.reduce((s, o) => s + (o.subtotal ?? 0), 0),
       discount: orders.reduce((s, o) => s + (o.discount_amount ?? 0), 0),
+      serviceCharge: orders.reduce((s, o) => s + (o.service_charge ?? 0), 0),
       covers: orders.reduce((s, o) => s + (o.covers ?? 0), 0),
       payment_breakdown: breakdown,
       drinksSold: (orderItems ?? []).reduce((s, i) => s + (i.quantity ?? 0), 0),
